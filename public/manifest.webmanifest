@@ -1,0 +1,10 @@
+{
+  "name": "Student TaskMate",
+  "short_name": "TaskMate",
+  "description": "Ruang kerja belajar dan manajemen tugas siswa dan mahasiswa.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f8fa",
+  "theme_color": "#5e6ad2",
+  "lang": "id"
+}
