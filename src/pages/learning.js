@@ -7,6 +7,7 @@ import {
   reviewFlashcard,
   nilaiKeMutu,
 } from "../services/store.js";
+import { icons } from "../components/icons.js";
 import { runAiTask, getRemainingAiQuota } from "../services/ai.js";
 import { showToast } from "../components/toast.js";
 
@@ -98,7 +99,7 @@ export async function renderLearning(root, { profile } = {}) {
         </article>
 
         <article class="panel learning-card">
-          <span class="stat-icon amber">✦</span>
+          <span class="stat-icon amber">${icons.star(16)}</span>
           <h2>Asisten Belajar AI</h2>
           <p>Ringkas materi, buat kuis latihan, tanya materi bertahap, atau buat flashcard otomatis.</p>
           <button class="button button-secondary" style="margin-top:12px;" data-ltab="ai">Buka Asisten AI →</button>

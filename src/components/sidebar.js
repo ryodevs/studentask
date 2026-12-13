@@ -1,8 +1,10 @@
+import { icons } from "./icons.js";
+
 const navItems = [
-  { id: "dashboard", icon: "⌂", label: "Beranda" },
-  { id: "tasks", icon: "▤", label: "Tugas" },
-  { id: "learning", icon: "◫", label: "Belajar" },
-  { id: "classes", icon: "♧", label: "Kelas" },
+  { id: "dashboard", icon: icons.home(16), label: "Beranda" },
+  { id: "tasks", icon: icons.tasks(16), label: "Tugas" },
+  { id: "learning", icon: icons.learning(16), label: "Belajar" },
+  { id: "classes", icon: icons.classes(16), label: "Kelas" },
 ];
 
 export function createSidebar(active, { profile, activeTaskCount = 0 } = {}) {
@@ -42,11 +44,11 @@ export function createSidebar(active, { profile, activeTaskCount = 0 } = {}) {
       <div class="nav-label nav-label-spaced">PERSONAL</div>
       <nav class="side-nav">
         <button class="nav-item ${active === "profile" ? "active" : ""}" data-nav="profile"><span class="nav-icon">◉</span><span>Profil saya</span></button>
-        <button class="nav-item ${active === "settings" ? "active" : ""}" data-nav="settings"><span class="nav-icon">⚙</span><span>Pengaturan</span></button>
+        <button class="nav-item ${active === "settings" ? "active" : ""}" data-nav="settings"><span class="nav-icon">${icons.settings(16)}</span><span>Pengaturan</span></button>
       </nav>
       <div class="sidebar-bottom">
         <div class="upgrade-card">
-          <span class="upgrade-icon">✦</span>
+          <span class="upgrade-icon">${icons.star(16)}</span>
           <strong>Belajar lebih terarah</strong>
           <p>Ruang untuk mengatur tugas dan progres belajarmu.</p>
           <span class="upgrade-link" data-nav="learning" style="cursor:pointer;">Jelajahi TaskMate <span>↗</span></span>

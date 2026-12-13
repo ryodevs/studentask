@@ -7,6 +7,7 @@ import {
   computeSmartPriorityScore,
   calculateStudyStreak,
 } from "../services/store.js";
+import { icons } from "../components/icons.js";
 import { showToast } from "../components/toast.js";
 
 function formatDeadline(iso) {
@@ -61,13 +62,13 @@ export async function renderDashboard(root, { profile, onRefresh } = {}) {
 
   root.innerHTML = `
     <section class="welcome-row">
-      <div><div class="eyebrow"><span class="status-pulse"></span> ${todayLabel}</div><h1>Selamat datang, ${firstName} <span class="wave">✳</span></h1><p class="muted">Satu langkah kecil hari ini tetap membawa progres.</p></div>
+      <div><div class="eyebrow"><span class="status-pulse"></span> ${todayLabel}</div><h1>Selamat datang, ${firstName} <span class="wave">${icons.star(16)}</span></h1><p class="muted">Satu langkah kecil hari ini tetap membawa progres.</p></div>
       <button class="button button-primary" data-action="quick-add"><span>＋</span> Tambah tugas</button>
     </section>
 
     <section class="stats-grid">
       <article class="stat-card"><div class="stat-top"><span>Total tugas aktif</span><span class="stat-icon violet">▤</span></div><strong class="stat-number">${pending.length + overdue.length}</strong><div class="stat-foot"><span class="trend positive">${tasks.length} total</span><span>termasuk tugas kelas</span></div></article>
-      <article class="stat-card"><div class="stat-top"><span>Selesai</span><span class="stat-icon green">✓</span></div><strong class="stat-number">${completed.length}</strong><div class="stat-foot"><span class="trend positive">${pctDone}%</span><span>dari total tugas</span></div></article>
+      <article class="stat-card"><div class="stat-top"><span>Selesai</span><span class="stat-icon green">${icons.check(14)}</span></div><strong class="stat-number">${completed.length}</strong><div class="stat-foot"><span class="trend positive">${pctDone}%</span><span>dari total tugas</span></div></article>
       <article class="stat-card"><div class="stat-top"><span>Perlu perhatian</span><span class="stat-icon amber">◷</span></div><strong class="stat-number">${nearDeadline.length}</strong><div class="stat-foot"><span class="trend warning">Mendekati 48 jam</span></div></article>
       <article class="stat-card"><div class="stat-top"><span>Terlambat</span><span class="stat-icon red">!</span></div><strong class="stat-number">${overdue.length}</strong><div class="stat-foot"><span class="trend neutral">${overdue.length ? "Segera selesaikan" : "Aman terkendali"}</span></div></article>
     </section>
@@ -85,7 +86,7 @@ export async function renderDashboard(root, { profile, onRefresh } = {}) {
                     const tag = isTaskOverdue(task) ? "Terlambat" : task.prioritas === "tinggi" ? "Prioritas tinggi" : task.prioritas === "sedang" ? "Sedang" : "Rendah";
                     return `
                     <article class="task-row">
-                      <button class="task-check ${task.status === "selesai" ? "checked" : ""}" aria-label="Tandai tugas selesai" data-toggle-task="${task.id}">${task.status === "selesai" ? "✓" : ""}</button>
+                      <button class="task-check ${task.status === "selesai" ? "checked" : ""}" aria-label="Tandai tugas selesai" data-toggle-task="${task.id}">${task.status === "selesai" ? icons.check(10) : ""}</button>
                       <div class="task-main"><strong>${task.judul}</strong><span>${task.mapel || "Umum"} · Skor prioritas ${task.smartScore}</span><div class="task-progress"><span style="width:${prog}%"></span></div></div>
                       <div class="task-meta"><span class="priority ${tone}">${tag}</span><small>◷ ${formatDeadline(task.deadline)}</small></div>
                     </article>`;
@@ -128,8 +129,8 @@ export async function renderDashboard(root, { profile, onRefresh } = {}) {
           <button class="button button-primary button-full" data-nav="learning">Mulai fokus <span>→</span></button>
           ${
             showBadges
-              ? `<div class="focus-note"><span>✦</span> Lencana aktif: ${completed.length >= 5 ? "Penuntas Handal" : "Langkah Awal"} · ${streak >= 3 ? "Konsisten 3+ Hari" : "Bangun Streak"}</div>`
-              : `<div class="focus-note"><span>✦</span> Fokus singkat lebih baik daripada menunda.</div>`
+              ? `<div class="focus-note"><span>${icons.star(12)}</span> Lencana aktif: ${completed.length >= 5 ? "Penuntas Handal" : "Langkah Awal"} · ${streak >= 3 ? "Konsisten 3+ Hari" : "Bangun Streak"}</div>`
+              : `<div class="focus-note"><span>${icons.star(12)}</span> Fokus singkat lebih baik daripada menunda.</div>`
           }
         </div>
 

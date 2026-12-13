@@ -12,6 +12,7 @@ import {
   checkDeadlineConflict,
   suggestWorkDays,
 } from "../services/store.js";
+import { icons } from "../components/icons.js";
 import { openModal } from "../components/modal.js";
 import { showToast } from "../components/toast.js";
 
@@ -190,7 +191,7 @@ function openTaskDetailModal(task, onChanged) {
           ${
             (task.attachments || []).length
               ? task.attachments
-                  .map((a) => `<a class="tm-badge" href="${a.url || "#"}" target="_blank" rel="noopener">📎 ${a.nama}</a>`)
+                  .map((a) => `<a class="tm-badge" href="${a.url || "#"}" target="_blank" rel="noopener">${icons.paperclip(12)} ${a.nama}</a>`)
                   .join("")
               : `<span class="muted-small">Belum ada lampiran.</span>`
           }
@@ -283,7 +284,7 @@ export async function renderTasks(root, { onRefresh } = {}) {
     const tone = over || task.prioritas === "tinggi" ? "red" : task.prioritas === "sedang" ? "amber" : "green";
     return `
       <article class="task-row">
-        <button class="task-check ${task.status === "selesai" ? "checked" : ""}" data-check-id="${task.id}" aria-label="Tandai selesai">${task.status === "selesai" ? "✓" : ""}</button>
+        <button class="task-check ${task.status === "selesai" ? "checked" : ""}" data-check-id="${task.id}" aria-label="Tandai selesai">${task.status === "selesai" ? icons.check(10) : ""}</button>
         <div class="task-main" style="cursor:pointer;" data-open-id="${task.id}">
           <strong>${task.judul} ${task.kelas_id ? '<span class="tm-badge">Kelas</span>' : ""} ${task.ulang ? `<span class="tm-badge">↻ ${task.ulang}</span>` : ""}</strong>
           <span>${task.mapel || "Umum"} · ${task.jenis.toUpperCase()} · Progres ${prog}%</span>

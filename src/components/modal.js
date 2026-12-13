@@ -1,3 +1,5 @@
+import { icons } from "./icons.js";
+
 export function openModal({ title, eyebrow = "", bodyHtml, onMount }) {
   closeModal();
   const backdrop = document.createElement("div");
@@ -10,7 +12,7 @@ export function openModal({ title, eyebrow = "", bodyHtml, onMount }) {
           ${eyebrow ? `<div class="eyebrow">${eyebrow}</div>` : ""}
           <h2>${title}</h2>
         </div>
-        <button class="tm-close" type="button" data-close-modal aria-label="Tutup">✕</button>
+        <button class="tm-close" type="button" data-close-modal aria-label="Tutup">${icons.close(14)}</button>
       </div>
       <div id="tm-modal-body">${bodyHtml}</div>
     </div>

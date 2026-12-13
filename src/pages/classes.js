@@ -8,6 +8,7 @@ import {
   updateClassMemberRole,
   updateTaskStatus,
 } from "../services/store.js";
+import { icons } from "../components/icons.js";
 import { openTaskFormModal } from "./tasks.js";
 import { openModal } from "../components/modal.js";
 import { showToast } from "../components/toast.js";
@@ -69,7 +70,7 @@ export async function renderClasses(root, { profile, onRefresh } = {}) {
                       const iDone = doneUsers.includes(uid);
                       return `
                       <div class="task-row" style="align-items:flex-start;">
-                        <button class="task-check ${iDone ? "checked" : ""}" data-ct-check="${t.id}" data-done="${iDone ? "1" : "0"}">${iDone ? "✓" : ""}</button>
+                        <button class="task-check ${iDone ? "checked" : ""}" data-ct-check="${t.id}" data-done="${iDone ? "1" : "0"}">${iDone ? icons.check(10) : ""}</button>
                         <div class="task-main">
                           <strong>${t.judul}</strong>
                           <span>${t.mapel || "Tugas Kelas"} · Tenggat ${new Date(t.deadline).toLocaleDateString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
@@ -84,7 +85,7 @@ export async function renderClasses(root, { profile, onRefresh } = {}) {
                                   ${t.group_roles
                                     .map(
                                       (r, idx) =>
-                                        `<button class="filter-chip ${r.selesai ? "selected" : ""}" data-grole-task="${t.id}" data-grole-idx="${idx}">${r.anggota}: ${r.peran} ${r.selesai ? "✓" : ""}</button>`
+                                        `<button class="filter-chip ${r.selesai ? "selected" : ""}" data-grole-task="${t.id}" data-grole-idx="${idx}">${r.anggota}: ${r.peran} ${r.selesai ? icons.check(10) : ""}</button>`
                                     )
                                     .join("")}
                                 </div>`
