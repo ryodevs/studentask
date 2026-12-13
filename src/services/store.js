@@ -1,0 +1,577 @@
+// ponytail: penyimpanan lokal (localStorage) sebagai mode bawaan.
+// Data persisten per-perangkat. Untuk backend Supabase sungguhan, sambungkan
+// bertahap (auth dulu, lalu per-tabel) — jangan ganti bentuk API di bawah agar
+// komponen tetap aman. Env Supabase dibiarkan terpasang tanpa memengaruhi build.
+
+const SESSION_KEY = "taskmate_session_v1";
+const ACCOUNTS_KEY = "taskmate_accounts_v1";
+const STATE_PREFIX = "taskmate_state_";
+const AI_USAGE_PREFIX = "taskmate_ai_usage_";
+
+let cache = { uid: null, state: null };
+
+function readJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeJSON(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* kuota penyimpanan penuh: abaikan agar UI tidak crash */
+  }
+}
+
+async function sha256(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(text)));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function randomCode(len = 8) {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  return Array.from({ length: len }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+}
+
+const now = () => new Date().toISOString();
+
+function defaultPengaturan() {
+  return {
+    font_scale: "normal",
+    fokus_menit: 25,
+    istirahat_menit: 5,
+    target_fokus_jam: 10,
+    tingkat_ai: "standar",
+    simulasi_ipk: false,
+    lencana: true,
+  };
+}
+
+function defaultProfile(user) {
+  return {
+    id: user.id,
+    nama: user.nama || "",
+    email: user.email || "",
+    peran: null,
+    onboarded_at: null,
+    jenjang: null,
+    institusi: "",
+    kelas_semester: "",
+    jurusan_prodi: "",
+    tujuan_belajar: [],
+    tanggal_lahir: null,
+    ortu_email: "",
+    pengaturan: defaultPengaturan(),
+  };
+}
+
+function defaultState(user) {
+  return {
+    profile: defaultProfile(user),
+    tasks: [],
+    class_tasks: [],
+    classes: [],
+    notes: [],
+    schedules: [],
+    exams: [],
+    study_sessions: [],
+    flashcards: [],
+    flashcard_decks: [{ id: "deck-1", nama: "Kartu Harian", dibuat_pada: now() }],
+    ai_jobs: [],
+    notifications: [],
+    grades: [],
+    subjects: [],
+  };
+}
+
+function stateKey(uid) {
+  return STATE_PREFIX + uid;
+}
+
+function loadState(uid) {
+  const state = readJSON(stateKey(uid), null) || defaultState({ id: uid });
+  const base = defaultState({ id: uid });
+  for (const k of Object.keys(base)) {
+    if (state[k] === undefined) state[k] = base[k];
+  }
+  state.profile.pengaturan = { ...defaultPengaturan(), ...(state.profile.pengaturan || {}) };
+  return state;
+}
+
+function ensureState(user) {
+  if (!localStorage.getItem(stateKey(user.id))) {
+    writeJSON(stateKey(user.id), defaultState(user));
+  }
+}
+
+function persist() {
+  if (!cache.uid) return;
+  writeJSON(stateKey(cache.uid), cache.state);
+}
+
+export function currentUid() {
+  const session = readJSON(SESSION_KEY, null);
+  return session?.user?.id || null;
+}
+
+// ---------- Sesi & Autentikasi ----------
+
+export async function getSession() {
+  return readJSON(SESSION_KEY, null);
+}
+
+export async function registerWithEmail(email, password, nama) {
+  email = String(email).trim().toLowerCase();
+  if (!email || !password) throw new Error("Email dan kata sandi wajib diisi.");
+  if (String(password).length < 6) throw new Error("Kata sandi minimal 6 karakter.");
+  const accounts = readJSON(ACCOUNTS_KEY, {});
+  if (accounts[email]) throw new Error("Email sudah terdaftar. Silakan masuk.");
+  const user = { id: crypto.randomUUID(), email, nama: String(nama || "").trim() };
+  accounts[email] = { id: user.id, nama: user.nama, password: await sha256(password) };
+  writeJSON(ACCOUNTS_KEY, accounts);
+  writeJSON(SESSION_KEY, { user });
+  ensureState(user);
+  cache = { uid: user.id, state: null };
+  return { user };
+}
+
+export async function loginWithEmail(email, password) {
+  email = String(email).trim().toLowerCase();
+  const accounts = readJSON(ACCOUNTS_KEY, {});
+  const acc = accounts[email];
+  if (!acc) throw new Error("Akun tidak ditemukan. Daftar terlebih dahulu.");
+  if (acc.password !== (await sha256(password))) throw new Error("Kata sandi salah.");
+  const user = { id: acc.id, email, nama: acc.nama || "" };
+  writeJSON(SESSION_KEY, { user });
+  ensureState(user);
+  cache = { uid: user.id, state: null };
+  return { user };
+}
+
+export async function loginWithGoogle() {
+  // ponytail: Google SSO asli butuh Supabase Auth/OAuth; di mode lokal pakai akun demo persisten.
+  const accounts = readJSON(ACCOUNTS_KEY, {});
+  const email = "google.demo@taskmate.local";
+  let acc = accounts[email];
+  if (!acc) {
+    acc = { id: crypto.randomUUID(), nama: "Pengguna Google", password: await sha256("google-demo") };
+    accounts[email] = acc;
+    writeJSON(ACCOUNTS_KEY, accounts);
+  }
+  const user = { id: acc.id, email, nama: acc.nama };
+  writeJSON(SESSION_KEY, { user });
+  ensureState(user);
+  cache = { uid: user.id, state: null };
+  return { user };
+}
+
+export async function resetPassword(email) {
+  email = String(email).trim().toLowerCase();
+  const accounts = readJSON(ACCOUNTS_KEY, {});
+  if (!accounts[email]) throw new Error("Email tidak terdaftar.");
+  // ponytail: mode lokal tidak mengirim email; tautan reset sungguhan menunggu Supabase.
+  return true;
+}
+
+export async function signOutUser() {
+  localStorage.removeItem(SESSION_KEY);
+  cache = { uid: null, state: null };
+}
+
+export async function deleteUserAccount() {
+  const session = readJSON(SESSION_KEY, null);
+  const uid = session?.user?.id;
+  if (uid) {
+    localStorage.removeItem(stateKey(uid));
+    const accounts = readJSON(ACCOUNTS_KEY, {});
+    for (const [email, acc] of Object.entries(accounts)) {
+      if (acc.id === uid) delete accounts[email];
+    }
+    writeJSON(ACCOUNTS_KEY, accounts);
+  }
+  await signOutUser();
+}
+
+export async function exportUserData() {
+  const state = getLocalState();
+  return JSON.parse(JSON.stringify({ diekspor_pada: now(), ...state }));
+}
+
+// ---------- Profil ----------
+
+export async function getProfile() {
+  const state = getLocalState();
+  return state.profile;
+}
+
+export async function updateProfile(partial = {}) {
+  const state = getLocalState();
+  const nextPengaturan = partial.pengaturan
+    ? { ...state.profile.pengaturan, ...partial.pengaturan }
+    : state.profile.pengaturan;
+  state.profile = { ...state.profile, ...partial, pengaturan: nextPengaturan };
+  persist();
+  const session = readJSON(SESSION_KEY, null);
+  if (session?.user && partial.nama !== undefined) {
+    session.user.nama = state.profile.nama;
+    writeJSON(SESSION_KEY, session);
+  }
+  return state.profile;
+}
+
+export function isUnder13(tanggalLahir) {
+  if (!tanggalLahir) return false;
+  const dob = new Date(tanggalLahir);
+  if (Number.isNaN(dob.getTime())) return false;
+  const age = (Date.now() - dob.getTime()) / (365.25 * 24 * 3600 * 1000);
+  return age < 13;
+}
+
+// ---------- State lokal ----------
+
+export function getLocalState() {
+  const uid = currentUid();
+  if (!uid) {
+    return cache.state || (cache = { uid: null, state: defaultState({ id: "guest" }) }).state;
+  }
+  if (cache.uid !== uid || !cache.state) {
+    cache = { uid, state: loadState(uid) };
+  }
+  return cache.state;
+}
+
+export function saveLocalState(nextState) {
+  cache.state = nextState;
+  persist();
+}
+
+// ---------- Tugas ----------
+
+export async function getAllTasks() {
+  const state = getLocalState();
+  const uid = state.profile?.id;
+  const personal = state.tasks.map((t) => ({ ...t }));
+  const classTasks = state.class_tasks.map((ct) => {
+    const owner = state.classes.find((c) => c.id === ct.kelas_id);
+    const done = owner?.member_progress?.[ct.id]?.includes(uid);
+    return { ...ct, status: done ? "selesai" : ct.status || "belum_selesai" };
+  });
+  return [...personal, ...classTasks];
+}
+
+function findTaskMutable(id) {
+  const state = getLocalState();
+  return state.tasks.find((t) => t.id === id) || state.class_tasks.find((t) => t.id === id) || null;
+}
+
+export async function saveTask(task) {
+  const state = getLocalState();
+  const isClass = Boolean(task.kelas_id);
+  const targetArray = isClass ? state.class_tasks : state.tasks;
+  const normalized = {
+    id: task.id || crypto.randomUUID(),
+    kelas_id: task.kelas_id || null,
+    judul: String(task.judul || "").trim(),
+    mapel: (task.mapel || "").trim() || "Umum",
+    jenis: task.jenis || "pr",
+    deadline: task.deadline || now(),
+    prioritas: task.prioritas || "sedang",
+    status: task.status || "belum_selesai",
+    deskripsi: task.deskripsi || "",
+    estimasi_durasi_menit: Number(task.estimasi_durasi_menit) || 45,
+    bobot: Number(task.bobot) || 5,
+    ulang: task.ulang || null,
+    subtasks: Array.isArray(task.subtasks) ? task.subtasks : [],
+    attachments: Array.isArray(task.attachments) ? task.attachments : [],
+    group_roles: Array.isArray(task.group_roles) ? task.group_roles : [],
+    dibuat_pada: task.dibuat_pada || now(),
+    diubah_pada: now(),
+  };
+  const inPersonal = state.tasks.findIndex((t) => t.id === normalized.id);
+  const inClass = state.class_tasks.findIndex((t) => t.id === normalized.id);
+  if (inPersonal >= 0) state.tasks.splice(inPersonal, 1);
+  if (inClass >= 0) state.class_tasks.splice(inClass, 1);
+  targetArray.push(normalized);
+  if (!task.id) {
+    state.notifications.unshift({
+      id: crypto.randomUUID(),
+      judul: "Pengingat deadline dibuat",
+      isi: `${normalized.judul} · ${new Date(normalized.deadline).toLocaleString("id-ID")}`,
+      dibuat_pada: now(),
+    });
+  }
+  persist();
+  return normalized;
+}
+
+export async function updateTaskStatus(id, status) {
+  const state = getLocalState();
+  const personal = state.tasks.find((t) => t.id === id);
+  if (personal) {
+    personal.status = status;
+    personal.diubah_pada = now();
+    persist();
+    return;
+  }
+  const ct = state.class_tasks.find((t) => t.id === id);
+  if (ct) {
+    const owner = state.classes.find((c) => c.id === ct.kelas_id);
+    if (owner) {
+      owner.member_progress = owner.member_progress || {};
+      const list = owner.member_progress[ct.id] || [];
+      const uid = state.profile?.id;
+      if (status === "selesai") {
+        if (!list.includes(uid)) list.push(uid);
+      } else {
+        const idx = list.indexOf(uid);
+        if (idx >= 0) list.splice(idx, 1);
+      }
+      owner.member_progress[ct.id] = list;
+    }
+    ct.status = status;
+    persist();
+  }
+}
+
+export async function deleteTask(id) {
+  const state = getLocalState();
+  state.tasks = state.tasks.filter((t) => t.id !== id);
+  state.class_tasks = state.class_tasks.filter((t) => t.id !== id);
+  state.classes.forEach((c) => {
+    if (c.member_progress?.[id]) delete c.member_progress[id];
+  });
+  persist();
+}
+
+export async function toggleSubtask(taskId, subtaskId) {
+  const task = findTaskMutable(taskId);
+  if (!task) return;
+  const sub = (task.subtasks || []).find((s) => s.id === subtaskId);
+  if (sub) {
+    sub.selesai = !sub.selesai;
+    persist();
+  }
+}
+
+export async function addSubtask(taskId, judul) {
+  const task = findTaskMutable(taskId);
+  if (!task) return;
+  task.subtasks = task.subtasks || [];
+  task.subtasks.push({ id: crypto.randomUUID(), judul: String(judul).trim(), selesai: false });
+  persist();
+}
+
+export async function addAttachment(taskId, { jenis = "tautan", nama, url } = {}) {
+  const task = findTaskMutable(taskId);
+  if (!task) return;
+  task.attachments = task.attachments || [];
+  task.attachments.push({ id: crypto.randomUUID(), jenis, nama, url });
+  persist();
+}
+
+export function computeTaskProgress(task) {
+  const subs = task.subtasks || [];
+  if (subs.length) {
+    return Math.round((subs.filter((s) => s.selesai).length / subs.length) * 100);
+  }
+  if (task.status === "selesai") return 100;
+  if (task.status === "sedang_dikerjakan") return 40;
+  return 0;
+}
+
+export function isTaskOverdue(task) {
+  if (!task?.deadline) return false;
+  return task.status !== "selesai" && new Date(task.deadline).getTime() < Date.now();
+}
+
+export function computeSmartPriorityScore(task) {
+  const hoursLeft = (new Date(task.deadline).getTime() - Date.now()) / 3600000;
+  const urgency = Math.max(0, Math.min(1, (168 - Math.min(168, hoursLeft)) / 168));
+  const prio = { tinggi: 1, sedang: 0.6, rendah: 0.3 }[task.prioritas] ?? 0.5;
+  const bobot = Math.min(1, (Number(task.bobot) || 5) / 10);
+  const dur = Math.min(1, (Number(task.estimasi_durasi_menit) || 45) / 180);
+  const overdueBoost = isTaskOverdue(task) ? 25 : 0;
+  return Math.round(urgency * 50 + prio * 20 + bobot * 20 + dur * 10 + overdueBoost);
+}
+
+export async function checkDeadlineConflict(isoDeadline, excludeId = null) {
+  const target = new Date(isoDeadline).getTime();
+  if (Number.isNaN(target)) return [];
+  const tasks = await getAllTasks();
+  return tasks.filter((t) => {
+    if (t.id === excludeId) return false;
+    if (t.status === "selesai") return false;
+    return Math.abs(new Date(t.deadline).getTime() - target) <= 24 * 3600 * 1000;
+  });
+}
+
+export async function suggestWorkDays(isoDeadline) {
+  const deadline = new Date(isoDeadline);
+  if (Number.isNaN(deadline.getTime())) return [];
+  const days = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+  return [0, 1, 2].map((offset) => {
+    const d = new Date(Math.max(Date.now(), deadline.getTime() - (offset + 2) * 86400000));
+    return { hari: days[d.getDay()], tanggal: d.toISOString().slice(0, 10) };
+  });
+}
+
+// ---------- Kelas ----------
+
+export async function getClassesData() {
+  return getLocalState().classes;
+}
+
+export async function createClass({ nama, deskripsi } = {}) {
+  const state = getLocalState();
+  const cls = {
+    id: crypto.randomUUID(),
+    nama: String(nama || "").trim(),
+    deskripsi: String(deskripsi || "").trim(),
+    kode_kelas: randomCode(8),
+    dibuat_oleh: state.profile?.id,
+    dibuat_pada: now(),
+    members: [{ user_id: state.profile?.id, nama: state.profile?.nama || "Saya", peran_di_kelas: "pengurus" }],
+    member_progress: {},
+  };
+  state.classes.push(cls);
+  persist();
+  return cls;
+}
+
+export async function joinClassByCode(kode) {
+  const state = getLocalState();
+  const code = String(kode || "").trim().toUpperCase();
+  const cls = state.classes.find((c) => c.kode_kelas === code);
+  if (!cls) throw new Error("Kode kelas tidak ditemukan.");
+  const uid = state.profile?.id;
+  if (!cls.members.some((m) => m.user_id === uid)) {
+    cls.members.push({ user_id: uid, nama: state.profile?.nama || "Anggota", peran_di_kelas: "anggota" });
+    persist();
+  }
+  return cls;
+}
+
+export async function rotateClassCode(classId) {
+  const state = getLocalState();
+  const cls = state.classes.find((c) => c.id === classId);
+  if (!cls) throw new Error("Kelas tidak ditemukan.");
+  cls.kode_kelas = randomCode(8);
+  persist();
+  return cls.kode_kelas;
+}
+
+export async function updateClassMemberRole(classId, userId, role) {
+  const state = getLocalState();
+  const cls = state.classes.find((c) => c.id === classId);
+  if (!cls) return;
+  if (role === "kick") {
+    cls.members = cls.members.filter((m) => m.user_id !== userId);
+    Object.values(cls.member_progress || {}).forEach((list) => {
+      const idx = list.indexOf(userId);
+      if (idx >= 0) list.splice(idx, 1);
+    });
+  } else {
+    const member = cls.members.find((m) => m.user_id === userId);
+    if (member) member.peran_di_kelas = role;
+  }
+  persist();
+}
+
+// ---------- Mapel & Belajar ----------
+
+export async function getSubjects() {
+  const state = getLocalState();
+  const names = new Set();
+  [...state.tasks, ...state.class_tasks].forEach((t) => t.mapel && names.add(t.mapel));
+  state.grades.forEach((g) => g.mapel && names.add(g.mapel));
+  (state.subjects || []).forEach((s) => s.nama && names.add(s.nama));
+  return [...names].map((nama) => ({ nama }));
+}
+
+export async function ensureSubject(mapel, sks) {
+  const state = getLocalState();
+  const nama = String(mapel || "").trim();
+  if (!nama) return;
+  state.subjects = state.subjects || [];
+  const found = state.subjects.find((s) => s.nama === nama);
+  if (found) {
+    if (sks) found.sks = Number(sks);
+  } else {
+    state.subjects.push({ id: crypto.randomUUID(), nama, sks: Number(sks) || 2 });
+  }
+  persist();
+}
+
+export async function recordFocusSession({ task_id = null, durasiDetik = 0 } = {}) {
+  const state = getLocalState();
+  state.study_sessions = state.study_sessions || [];
+  state.study_sessions.push({
+    id: crypto.randomUUID(),
+    task_id,
+    durasi: Number(durasiDetik) || 0,
+    dimulai_pada: now(),
+  });
+  persist();
+}
+
+export function calculateStudyStreak(sessions = []) {
+  if (!sessions.length) return 0;
+  const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const days = new Set(sessions.map((s) => dayKey(new Date(s.dimulai_pada || s.dibuat_pada || Date.now()))));
+  let streak = 0;
+  const cursor = new Date();
+  cursor.setHours(0, 0, 0, 0);
+  if (!days.has(dayKey(cursor))) cursor.setDate(cursor.getDate() - 1);
+  while (days.has(dayKey(cursor))) {
+    streak++;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return streak;
+}
+
+export function nilaiKeMutu(nilai) {
+  const n = Number(nilai) || 0;
+  if (n >= 85) return 4.0;
+  if (n >= 80) return 3.7;
+  if (n >= 75) return 3.3;
+  if (n >= 70) return 3.0;
+  if (n >= 65) return 2.7;
+  if (n >= 60) return 2.3;
+  if (n >= 55) return 2.0;
+  if (n >= 50) return 1.7;
+  if (n >= 40) return 1.0;
+  return 0;
+}
+
+export async function reviewFlashcard(cardId, rating) {
+  const state = getLocalState();
+  const card = state.flashcards.find((c) => c.id === cardId);
+  if (!card) return;
+  const r = Number(rating) || 3;
+  if (r < 3) {
+    card.pengulangan = 0;
+    card.interval_hari = 1;
+  } else {
+    card.pengulangan = (card.pengulangan || 0) + 1;
+    if (card.pengulangan === 1) card.interval_hari = 1;
+    else if (card.pengulangan === 2) card.interval_hari = 3;
+    else card.interval_hari = Math.round((card.interval_hari || 1) * (card.faktor_mudah || 2.5));
+    const ef = (card.faktor_mudah || 2.5) + (0.1 - (5 - r) * (0.08 + (5 - r) * 0.02));
+    card.faktor_mudah = Math.max(1.3, Math.round(ef * 100) / 100);
+  }
+  card.tingkat_hafal = Math.max(0, Math.min(5, Math.round(r)));
+  card.jadwal_ulang = new Date(Date.now() + (card.interval_hari || 1) * 86400000).toISOString();
+  persist();
+}
+
+// ---------- Kuota AI (dipakai ai.js) ----------
+
+export function aiUsageKey() {
+  return AI_USAGE_PREFIX + new Date().toISOString().slice(0, 10);
+}
+
+export const AI_DAILY_QUOTA = 10;
