@@ -1,0 +1,77 @@
+/* refine.css — peningkatan keterbacaan, kontras & kejelasan. Diimport terakhir. */
+
+/* --- Kontras teks lebih baik --- */
+:root { --muted: #5f6472; --muted-2: #767b88; }
+:root[data-theme="dark"] { --muted: #a7aeba; --muted-2: #8a91a0; }
+
+/* --- Hierarki tipografi (naikkan teks kecil ke ukuran terbaca) --- */
+h2 { font-size: 15px; }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--muted); }
+.nav-label { font-size: 12px; font-weight: 600; letter-spacing: 0; color: var(--muted); }
+.nav-item { font-size: 13px; padding: 11px 12px; }
+.nav-count { font-size: 11px; }
+.muted { font-size: 13px; }
+.muted-small { font-size: 12px; }
+.breadcrumb { font-size: 12px; }
+.search-trigger { font-size: 12px; }
+.workspace-copy strong, .user-copy strong { font-size: 12px; }
+.workspace-copy small, .user-copy small { font-size: 11px; }
+.button { font-size: 13px; padding: 10px 15px; }
+.filter-chip { font-size: 12px; padding: 8px 12px; }
+.text-button { font-size: 12px; }
+.stat-top { font-size: 12px; }
+.stat-icon { font-size: 14px; width: 28px; height: 28px; }
+.stat-number { font-size: 26px; }
+.stat-foot { font-size: 11px; }
+.task-main strong { font-size: 13px; }
+.task-main > span { font-size: 12px; }
+.task-meta small { font-size: 12px; }
+.priority { font-size: 11px; padding: 5px 8px; }
+.panel-heading p { font-size: 12px; }
+.upgrade-card strong { font-size: 12px; }
+.upgrade-card p { font-size: 11px; }
+.upgrade-link { font-size: 12px; }
+.empty-state p { font-size: 12px; }
+.learning-feature p, .learning-card p { font-size: 12px; }
+.class-action p { font-size: 12px; }
+.coming-soon { font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.mini-link { font-size: 12px; }
+.focus-caption { font-size: 12px; letter-spacing: 0; text-transform: none; }
+.focus-note { font-size: 12px; }
+.deadline-date strong { font-size: 14px; }
+.deadline-date small { font-size: 10px; }
+.deadline-item > div strong { font-size: 13px; }
+.deadline-item > div small { font-size: 12px; }
+.deadline-time { font-size: 11px; }
+.profile-card p { font-size: 12px; }
+.profile-badge { font-size: 11px; }
+.detail-grid small { font-size: 12px; }
+.detail-grid strong { font-size: 13px; }
+.settings-panel p { font-size: 12px; }
+.setting-row strong { font-size: 13px; }
+.setting-row small { font-size: 12px; }
+.theme-select { font-size: 12px; padding: 9px 11px; }
+
+/* --- Formulir & komponen fitur --- */
+.tm-field label { font-size: 12px; }
+.tm-input, .tm-textarea { font-size: 13px; padding: 10px 12px; }
+.tm-alert { font-size: 12px; }
+.tm-badge { font-size: 11px; }
+.tm-subtask-item { font-size: 12px; }
+.tm-bar-row { font-size: 12px; }
+.tm-table { font-size: 13px; }
+.tm-table th { font-size: 12px; }
+.toast { font-size: 12px; }
+
+/* --- Permukaan datar: pemisah lewat garis, bukan bayangan --- */
+.stat-card, .panel { box-shadow: none; }
+
+/* --- Aksesibilitas: cincin fokus & target sentuh --- */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.task-check { width: 18px; height: 18px; }
+.tm-close { width: 32px; height: 32px; }
+
+/* --- Hormati preferensi gerak berkurang --- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
