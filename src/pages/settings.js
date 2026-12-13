@@ -7,7 +7,7 @@ export function renderSettings(root, { profile, onRefresh } = {}) {
   const cfg = profile?.pengaturan || {};
 
   root.innerHTML = `
-    <div class="page-heading"><div><div class="eyebrow">PERSONAL / PREFERENSI</div><h1>Pengaturan</h1><p class="muted">Atur pengalaman Student TaskMate.</p></div></div>
+    <div class="page-heading"><div><h1>Pengaturan</h1><p class="muted">Atur pengalaman Student TaskMate.</p></div></div>
 
     <section class="panel settings-panel">
       <div class="settings-heading"><div><h2>Tampilan & Aksesibilitas</h2><p>Sesuaikan tema dan ukuran teks dengan preferensimu.</p></div></div>

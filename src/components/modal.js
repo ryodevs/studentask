@@ -9,7 +9,6 @@ export function openModal({ title, eyebrow = "", bodyHtml, onMount }) {
     <div class="tm-modal" role="dialog" aria-modal="true" aria-label="${title}">
       <div class="tm-modal-header">
         <div>
-          ${eyebrow ? `<div class="eyebrow">${eyebrow}</div>` : ""}
           <h2>${title}</h2>
         </div>
         <button class="tm-close" type="button" data-close-modal aria-label="Tutup">${icons.close(14)}</button>

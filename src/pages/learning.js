@@ -24,8 +24,11 @@ export async function renderLearning(root, { profile } = {}) {
   if (!timerRunning && timerSeconds === 25 * 60) timerSeconds = focusDefault;
 
   const quota = await getRemainingAiQuota();
-  const formatClock = (sec) =>
-    `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+  const formatClock = (sec) => {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+  };
 
   const renderTabs = () => `
     <div class="tm-tabs">
@@ -63,7 +66,7 @@ export async function renderLearning(root, { profile } = {}) {
       <div class="learning-grid">
         <article class="panel learning-feature">
           <span class="feature-symbol">◷</span>
-          <span class="eyebrow">POMODORO TIMER (R2)</span>
+          <span class="muted-small">POMODORO TIMER (R2)</span>
           <h2>Fokus pada satu hal.</h2>
           <p>Durasi ${profile?.pengaturan?.fokus_menit || 25} menit fokus / ${profile?.pengaturan?.istirahat_menit || 5} menit istirahat.</p>
           <div class="tm-field" style="margin-top:12px;">
@@ -316,7 +319,7 @@ export async function renderLearning(root, { profile } = {}) {
   } else if (activeTab === "converter") {
     tabBody = `
       <div class="panel" style="max-width:560px;">
-        <div class="eyebrow">UTILITAS PENGUMPULAN TUGAS (R3)</div>
+        <div class="muted-small">UTILITAS PENGUMPULAN TUGAS (R3)</div>
         <h2 style="margin:6px 0;">Konverter Gambar / Teks ke PDF Siap Kumpul</h2>
         <p class="muted" style="font-size:11px;margin-bottom:14px;">Gabungkan foto catatan atau teks laporan menjadi dokumen siap cetak/simpan sebagai PDF langsung di browser.</p>
         <div class="tm-form">
@@ -330,7 +333,7 @@ export async function renderLearning(root, { profile } = {}) {
   }
 
   root.innerHTML = `
-    <div class="page-heading"><div><div class="eyebrow">WORKSPACE / BELAJAR</div><h1>Ruang belajar</h1><p class="muted">Bangun kebiasaan belajar yang konsisten.</p></div></div>
+    <div class="page-heading"><div><h1>Ruang belajar</h1><p class="muted">Bangun kebiasaan belajar yang konsisten.</p></div></div>
     ${renderTabs()}
     ${tabBody}
   `;

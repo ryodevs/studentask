@@ -18,7 +18,7 @@ export function renderAuthScreen(root, onDone) {
             <span class="brand-mark">t.</span>
             <span class="brand-name">taskmate<span class="brand-period">.</span></span>
           </div>
-          <div class="eyebrow">${mode === "login" ? "MASUK AKUN" : mode === "register" ? "DAFTAR BARU" : "RESET KATA SANDI"}</div>
+          <div class="muted-small">${mode === "login" ? "MASUK AKUN" : mode === "register" ? "DAFTAR BARU" : "RESET KATA SANDI"}</div>
           <h1 style="font-size:21px;margin:6px 0 8px;">${
             mode === "login" ? "Selamat datang kembali" : mode === "register" ? "Mulai ruang belajarmu" : "Atur ulang kata sandi"
           }</h1>
@@ -110,7 +110,7 @@ export function renderOnboardingScreen(root, profile, onComplete) {
     root.innerHTML = `
       <div style="min-height:100vh;display:grid;place-items:center;padding:20px;">
         <div class="panel" style="width:100%;max-width:480px;padding:26px;">
-          <div class="eyebrow">LANGKAH ${step} DARI 3 · ONBOARDING</div>
+          <div class="muted-small">LANGKAH ${step} DARI 3 · ONBOARDING</div>
           ${
             step === 1
               ? `

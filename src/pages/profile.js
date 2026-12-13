@@ -21,7 +21,7 @@ export function renderProfile(root, { profile, onRefresh } = {}) {
     .join("") || "FR";
 
   root.innerHTML = `
-    <div class="page-heading"><div><div class="eyebrow">PERSONAL / PROFIL</div><h1>Profil saya</h1><p class="muted">Informasi akun dan pendidikan.</p></div></div>
+    <div class="page-heading"><div><h1>Profil saya</h1><p class="muted">Informasi akun dan pendidikan.</p></div></div>
     <div class="panel profile-card">
       <div class="profile-avatar">${initials}</div>
       <div>

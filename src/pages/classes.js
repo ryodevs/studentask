@@ -24,7 +24,7 @@ export async function renderClasses(root, { profile, onRefresh } = {}) {
 
   root.innerHTML = `
     <div class="page-heading">
-      <div><div class="eyebrow">WORKSPACE / KELAS</div><h1>Kelas kamu</h1><p class="muted">Kelola tugas bersama dalam satu ruang.</p></div>
+      <div><h1>Kelas kamu</h1><p class="muted">Kelola tugas bersama dalam satu ruang.</p></div>
       <div style="display:flex;gap:8px;">
         <button class="button button-secondary" id="btn-join-top">↗ Gabung kelas</button>
         <button class="button button-primary" id="btn-create-top">＋ Buat kelas</button>
@@ -46,7 +46,7 @@ export async function renderClasses(root, { profile, onRefresh } = {}) {
         <div class="panel" style="margin-bottom:16px;">
           <div class="panel-heading">
             <div>
-              <div class="eyebrow">KODE KELAS: ${cls.kode_kelas} · ${totalMembers} ANGGOTA</div>
+              <div class="muted-small">KODE KELAS: ${cls.kode_kelas} · ${totalMembers} ANGGOTA</div>
               <h2 style="font-size:16px;margin-top:4px;">${cls.nama}</h2>
               <p>${cls.deskripsi || "Ruang kolaborasi tugas kelas."}</p>
             </div>
@@ -107,7 +107,7 @@ export async function renderClasses(root, { profile, onRefresh } = {}) {
           ${
             isPengurus
               ? `<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
-                  <div class="eyebrow" style="margin-bottom:8px;">KELOLA ANGGOTA (PENGURUS)</div>
+                  <div class="muted-small" style="margin-bottom:8px;">KELOLA ANGGOTA (PENGURUS)</div>
                   <div style="display:grid;gap:6px;">
                     ${cls.members
                       .map(

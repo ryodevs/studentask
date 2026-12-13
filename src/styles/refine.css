@@ -6,7 +6,6 @@
 
 /* --- Hierarki tipografi (naikkan teks kecil ke ukuran terbaca) --- */
 h2 { font-size: 15px; }
-.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--muted); }
 .nav-label { font-size: 12px; font-weight: 600; letter-spacing: 0; color: var(--muted); }
 .nav-item { font-size: 13px; padding: 11px 12px; }
 .nav-count { font-size: 11px; }
@@ -62,9 +61,6 @@ h2 { font-size: 15px; }
 .tm-table { font-size: 13px; }
 .tm-table th { font-size: 12px; }
 .toast { font-size: 12px; }
-
-/* --- Permukaan datar: pemisah lewat garis, bukan bayangan --- */
-.stat-card, .panel { box-shadow: none; }
 
 /* --- Aksesibilitas: cincin fokus & target sentuh --- */
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }

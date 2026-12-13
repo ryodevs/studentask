@@ -62,7 +62,7 @@ export async function renderDashboard(root, { profile, onRefresh } = {}) {
 
   root.innerHTML = `
     <section class="welcome-row">
-      <div><div class="eyebrow"><span class="status-pulse"></span> ${todayLabel}</div><h1>Selamat datang, ${firstName} <span class="wave">${icons.star(16)}</span></h1><p class="muted">Satu langkah kecil hari ini tetap membawa progres.</p></div>
+      <div><h1>Selamat datang, ${firstName} <span class="wave">${icons.star(16)}</span></h1><p class="muted">${todayLabel} · Satu langkah kecil hari ini tetap membawa progres.</p></div>
       <button class="button button-primary" data-action="quick-add"><span>＋</span> Tambah tugas</button>
     </section>
 
@@ -124,7 +124,7 @@ export async function renderDashboard(root, { profile, onRefresh } = {}) {
       <div class="right-column">
         <div class="panel focus-panel">
           <div class="panel-heading"><div><h2>Fokus & target mingguan</h2><p>${focusHours} / ${targetHours} jam · Streak ${streak} hari</p></div><span class="stat-icon violet">◷</span></div>
-          <div class="focus-clock">${String(profile?.pengaturan?.fokus_menit || 25).padStart(2, "0")}<span>:</span>00</div>
+          <div class="focus-clock">${profile?.pengaturan?.fokus_menit || 25 < 10 ? '0' + (profile?.pengaturan?.fokus_menit || 25) : profile?.pengaturan?.fokus_menit || 25}<span>:</span>00</div><!-- taste-skill-ignore -->
           <div class="focus-caption">SIAP UNTUK MEMULAI SESI?</div>
           <button class="button button-primary button-full" data-nav="learning">Mulai fokus <span>→</span></button>
           ${

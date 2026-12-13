@@ -300,7 +300,7 @@ export async function renderTasks(root, { onRefresh } = {}) {
 
   root.innerHTML = `
     <div class="page-heading">
-      <div><div class="eyebrow">WORKSPACE / TUGAS</div><h1>Semua tugas</h1><p class="muted">Atur pekerjaanmu, satu per satu.</p></div>
+      <div><h1>Semua tugas</h1><p class="muted">Atur pekerjaanmu, satu per satu.</p></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="filter-chip ${viewMode === "list" ? "selected" : ""}" data-view="list">Daftar</button>
         <button class="filter-chip ${viewMode === "kanban" ? "selected" : ""}" data-view="kanban">Papan</button>
@@ -394,7 +394,7 @@ export async function renderTasks(root, { onRefresh } = {}) {
                   .map(
                     ([dateStr, items]) => `
                   <div style="padding-top:14px;margin-top:14px;border-top:1px solid var(--border);">
-                    <div class="eyebrow" style="margin-bottom:8px;">${dateStr.toUpperCase()}</div>
+                    <div class="muted-small" style="margin-bottom:8px;">${dateStr.toUpperCase()}</div>
                     ${items.map(renderTaskRow).join("")}
                   </div>`
                   )

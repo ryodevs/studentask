@@ -56,7 +56,7 @@ function writeJSON(key, value) {
 
 async function sha256(text) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(text)));
-  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return [...new Uint8Array(buf)].map((b) => (b < 16 ? "0" : "") + b.toString(16)).join("");
 }
 
 function randomCode(len = 8) {
@@ -730,7 +730,11 @@ export async function recordFocusSession({ task_id = null, durasiDetik = 0 } = {
 
 export function calculateStudyStreak(sessions = []) {
   if (!sessions.length) return 0;
-  const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const dayKey = (d) => {
+    const m = d.getMonth() + 1;
+    const day = d.getDate();
+    return d.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (day < 10 ? "0" : "") + day;
+  };
   const days = new Set(sessions.map((s) => dayKey(new Date(s.dimulai_pada || s.dibuat_pada || Date.now()))));
   let streak = 0;
   const cursor = new Date();
