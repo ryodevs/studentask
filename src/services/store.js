@@ -138,6 +138,51 @@ function ensureState(user) {
 function persist() {
   if (!cache.uid) return;
   writeJSON(stateKey(cache.uid), cache.state);
+  schedulePush();
+}
+
+// ---------- Sinkron state ke Supabase (profiles.pengaturan.__state) ----------
+// shortcut: seluruh state disimpan sebagai satu JSON di kolom jsonb milik profil.
+// Cukup untuk sinkron lintas-perangkat satu pengguna (RLS owner-only). Naik level ke
+// tabel ternormalisasi per-entitas bila butuh kolaborasi real-time antar user.
+let pushTimer = null;
+
+function hydrateStateFromProfile(prof) {
+  if (!prof || !prof.id) return;
+  const uid = prof.id;
+  const base = defaultState({ id: uid });
+  const stored = prof.pengaturan && prof.pengaturan.__state ? prof.pengaturan.__state : null;
+  let state;
+  if (stored) {
+    state = { ...base, ...stored };
+    for (const k of Object.keys(base)) if (state[k] === undefined) state[k] = base[k];
+  } else {
+    state = cache.uid === uid && cache.state ? cache.state : loadState(uid);
+  }
+  state.profile = { ...(state.profile || {}), ...prof };
+  state.profile.pengaturan = { ...defaultPengaturan(), ...(prof.pengaturan || {}) };
+  cache = { uid, state };
+  writeJSON(stateKey(uid), state);
+}
+
+function schedulePush() {
+  if (!supabase || authMode !== "supabase" || !cache.uid || !cache.state) return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(pushStateToSupabase, 700);
+}
+
+function pushStateToSupabase() {
+  if (!supabase || authMode !== "supabase" || !cache.uid || !cache.state) return;
+  const state = cache.state;
+  const prof = state.profile || {};
+  const pengaturan = { ...(prof.pengaturan || {}), __state: { ...state, profile: undefined } };
+  supabase
+    .from("profiles")
+    .update({ pengaturan })
+    .eq("id", cache.uid)
+    .then(({ error }) => {
+      if (error) console.warn("[store] push state gagal:", error.message);
+    });
 }
 
 export function currentUid() {
@@ -153,7 +198,18 @@ export async function getSession() {
       const { data } = await supabase.auth.getSession();
       if (data?.session) {
         authMode = "supabase";
-        return mirrorSession(data.session);
+        const mirrored = mirrorSession(data.session);
+        try {
+          const { data: prof } = await supabase
+            .from("profiles")
+            .select("*")
+            .eq("id", data.session.user.id)
+            .single();
+          if (prof) hydrateStateFromProfile(prof);
+        } catch {
+          /* profil belum ada: biarkan default lokal */
+        }
+        return mirrored;
       }
     } catch {
       /* jaringan gagal: pakai cache lokal */
@@ -322,7 +378,10 @@ export async function getProfile() {
       const uid = currentUid();
       if (uid) {
         const { data, error } = await supabase.from("profiles").select("*").eq("id", uid).single();
-        if (!error && data) return data;
+        if (!error && data) {
+          hydrateStateFromProfile(data);
+          return data;
+        }
       }
     } catch (e) {
       console.warn("[store] getProfile Supabase gagal, fallback lokal:", e.message);
