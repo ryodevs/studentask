@@ -5,7 +5,16 @@ const navItems = [
   { id: "classes", icon: "♧", label: "Kelas" },
 ];
 
-export function createSidebar(active) {
+export function createSidebar(active, { profile, activeTaskCount = 0 } = {}) {
+  const name = profile?.nama || "Fatah Rachmat";
+  const initials = name
+    .split(" ")
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() || "")
+    .join("") || "FR";
+  const subLabel = profile?.jurusan_prodi || profile?.kelas_semester || "Personal workspace";
+  const roleLabel = profile?.peran === "pengurus" ? "Pengurus" : "Anggota";
+
   return `
     <aside class="sidebar">
       <a class="brand" href="#dashboard" data-nav="dashboard" aria-label="Student TaskMate">
@@ -13,18 +22,22 @@ export function createSidebar(active) {
         <span class="brand-name">taskmate<span class="brand-period">.</span></span>
       </a>
       <div class="workspace-switcher">
-        <span class="workspace-avatar">FR</span>
-        <span class="workspace-copy"><strong>Ruang belajar</strong><small>Personal workspace</small></span>
+        <span class="workspace-avatar">${initials}</span>
+        <span class="workspace-copy"><strong>Ruang belajar</strong><small>${subLabel}</small></span>
         <span class="chevron">⌄</span>
       </div>
       <div class="nav-label">MENU UTAMA</div>
       <nav class="side-nav" aria-label="Navigasi utama">
-        ${navItems.map((item) => `
+        ${navItems
+          .map(
+            (item) => `
           <button class="nav-item ${active === item.id ? "active" : ""}" data-nav="${item.id}">
             <span class="nav-icon">${item.icon}</span><span>${item.label}</span>
-            ${item.id === "tasks" ? '<span class="nav-count">4</span>' : ""}
+            ${item.id === "tasks" ? `<span class="nav-count">${activeTaskCount}</span>` : ""}
           </button>
-        `).join("")}
+        `
+          )
+          .join("")}
       </nav>
       <div class="nav-label nav-label-spaced">PERSONAL</div>
       <nav class="side-nav">
@@ -36,11 +49,11 @@ export function createSidebar(active) {
           <span class="upgrade-icon">✦</span>
           <strong>Belajar lebih terarah</strong>
           <p>Ruang untuk mengatur tugas dan progres belajarmu.</p>
-          <span class="upgrade-link">Jelajahi TaskMate <span>↗</span></span>
+          <span class="upgrade-link" data-nav="learning" style="cursor:pointer;">Jelajahi TaskMate <span>↗</span></span>
         </div>
         <div class="user-mini">
-          <span class="user-avatar">FR</span>
-          <span class="user-copy"><strong>Fatah Rachmat</strong><small>Mahasiswa</small></span>
+          <span class="user-avatar">${initials}</span>
+          <span class="user-copy"><strong>${name}</strong><small>${roleLabel}</small></span>
           <button class="more-button" aria-label="Menu akun" data-nav="profile">···</button>
         </div>
       </div>
