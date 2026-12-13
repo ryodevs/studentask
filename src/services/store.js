@@ -1,14 +1,41 @@
-// ponytail: penyimpanan lokal (localStorage) sebagai mode bawaan.
-// Data persisten per-perangkat. Untuk backend Supabase sungguhan, sambungkan
-// bertahap (auth dulu, lalu per-tabel) — jangan ganti bentuk API di bawah agar
-// komponen tetap aman. Env Supabase dibiarkan terpasang tanpa memengaruhi build.
+// ponytail: auth via Supabase (bila env terpasang) + fallback localStorage.
+// Penyimpanan data masih localStorage per-perangkat; backend data Supabase
+// disambungkan bertahap. Bentuk API di bawah dijaga agar komponen tetap aman.
+import { createClient } from "@supabase/supabase-js";
 
 const SESSION_KEY = "taskmate_session_v1";
 const ACCOUNTS_KEY = "taskmate_accounts_v1";
 const STATE_PREFIX = "taskmate_state_";
 const AI_USAGE_PREFIX = "taskmate_ai_usage_";
 
+const ENV = (import.meta && import.meta.env) || {};
+const SUPABASE_URL = ENV.VITE_SUPABASE_URL;
+const SUPABASE_ANON_KEY = ENV.VITE_SUPABASE_ANON_KEY;
+const supabase = SUPABASE_URL && SUPABASE_ANON_KEY ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+export const isSupabaseEnabled = Boolean(supabase);
+
+// authMode: "supabase" saat sesi Supabase aktif, "local" untuk mode offline/akun lokal.
+let authMode = "local";
+
 let cache = { uid: null, state: null };
+
+function translateAuth(msg) {
+  const m = String(msg || "").toLowerCase();
+  if (m.includes("invalid login")) return "Email atau kata sandi salah.";
+  if (m.includes("already registered") || m.includes("user already")) return "Email sudah terdaftar. Silakan masuk.";
+  if (m.includes("email not confirmed")) return "Email belum dikonfirmasi. Cek kotak masuk lalu masuk lagi.";
+  if (m.includes("at least 6")) return "Kata sandi minimal 6 karakter.";
+  return msg || "Autentikasi gagal.";
+}
+
+function mirrorSession(session) {
+  if (!session?.user) return null;
+  const u = session.user;
+  const nama = u.user_metadata?.full_name || u.user_metadata?.name || (u.email ? u.email.split("@")[0] : "");
+  const appUser = { id: u.id, email: u.email, nama };
+  writeJSON(SESSION_KEY, { user: appUser });
+  return { user: appUser };
+}
 
 function readJSON(key, fallback) {
   try {
@@ -121,6 +148,18 @@ export function currentUid() {
 // ---------- Sesi & Autentikasi ----------
 
 export async function getSession() {
+  if (supabase) {
+    try {
+      const { data } = await supabase.auth.getSession();
+      if (data?.session) {
+        authMode = "supabase";
+        return mirrorSession(data.session);
+      }
+    } catch {
+      /* jaringan gagal: pakai cache lokal */
+    }
+  }
+  authMode = "local";
   return readJSON(SESSION_KEY, null);
 }
 
@@ -128,6 +167,26 @@ export async function registerWithEmail(email, password, nama) {
   email = String(email).trim().toLowerCase();
   if (!email || !password) throw new Error("Email dan kata sandi wajib diisi.");
   if (String(password).length < 6) throw new Error("Kata sandi minimal 6 karakter.");
+  if (supabase) {
+    let settled = false;
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { data: { full_name: String(nama || "").trim() } },
+      });
+      settled = true;
+      if (error) throw new Error(translateAuth(error.message));
+      if (!data.session) throw new Error("Pendaftaran berhasil. Cek email untuk konfirmasi, lalu masuk.");
+      ensureState({ id: data.user.id });
+      cache = { uid: data.user.id, state: null };
+      authMode = "supabase";
+      return mirrorSession(data.session);
+    } catch (err) {
+      if (settled) throw err;
+      console.warn("[store] Supabase signUp gagal (jaringan), fallback lokal:", err.message);
+    }
+  }
   const accounts = readJSON(ACCOUNTS_KEY, {});
   if (accounts[email]) throw new Error("Email sudah terdaftar. Silakan masuk.");
   const user = { id: crypto.randomUUID(), email, nama: String(nama || "").trim() };
@@ -136,11 +195,27 @@ export async function registerWithEmail(email, password, nama) {
   writeJSON(SESSION_KEY, { user });
   ensureState(user);
   cache = { uid: user.id, state: null };
+  authMode = "local";
   return { user };
 }
 
 export async function loginWithEmail(email, password) {
   email = String(email).trim().toLowerCase();
+  if (supabase) {
+    let settled = false;
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      settled = true;
+      if (error) throw new Error(translateAuth(error.message));
+      ensureState({ id: data.user.id });
+      cache = { uid: data.user.id, state: null };
+      authMode = "supabase";
+      return mirrorSession(data.session);
+    } catch (err) {
+      if (settled) throw err;
+      console.warn("[store] Supabase login gagal (jaringan), fallback lokal:", err.message);
+    }
+  }
   const accounts = readJSON(ACCOUNTS_KEY, {});
   const acc = accounts[email];
   if (!acc) throw new Error("Akun tidak ditemukan. Daftar terlebih dahulu.");
@@ -149,11 +224,25 @@ export async function loginWithEmail(email, password) {
   writeJSON(SESSION_KEY, { user });
   ensureState(user);
   cache = { uid: user.id, state: null };
+  authMode = "local";
   return { user };
 }
 
 export async function loginWithGoogle() {
-  // ponytail: Google SSO asli butuh Supabase Auth/OAuth; di mode lokal pakai akun demo persisten.
+  if (supabase) {
+    try {
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: window.location.origin },
+      });
+      if (error) throw new Error(translateAuth(error.message));
+      if (data?.url) window.location.assign(data.url);
+      return { user: null };
+    } catch (err) {
+      console.warn("[store] Google OAuth gagal, fallback lokal:", err.message);
+    }
+  }
+  // ponytail: mode lokal pakai akun demo persisten.
   const accounts = readJSON(ACCOUNTS_KEY, {});
   const email = "google.demo@taskmate.local";
   let acc = accounts[email];
@@ -166,23 +255,47 @@ export async function loginWithGoogle() {
   writeJSON(SESSION_KEY, { user });
   ensureState(user);
   cache = { uid: user.id, state: null };
+  authMode = "local";
   return { user };
 }
 
 export async function resetPassword(email) {
   email = String(email).trim().toLowerCase();
+  if (supabase) {
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+      if (error) throw new Error(translateAuth(error.message));
+      return true;
+    } catch (err) {
+      console.warn("[store] resetPassword Supabase gagal:", err.message);
+    }
+  }
   const accounts = readJSON(ACCOUNTS_KEY, {});
   if (!accounts[email]) throw new Error("Email tidak terdaftar.");
-  // ponytail: mode lokal tidak mengirim email; tautan reset sungguhan menunggu Supabase.
   return true;
 }
 
 export async function signOutUser() {
+  if (supabase) {
+    try {
+      await supabase.auth.signOut();
+    } catch {
+      /* abaikan */
+    }
+  }
   localStorage.removeItem(SESSION_KEY);
   cache = { uid: null, state: null };
+  authMode = "local";
 }
 
 export async function deleteUserAccount() {
+  if (supabase && authMode === "supabase") {
+    try {
+      await supabase.rpc("hapus_akun");
+    } catch (e) {
+      console.warn("[store] hapus_akun (Supabase) gagal:", e.message);
+    }
+  }
   const session = readJSON(SESSION_KEY, null);
   const uid = session?.user?.id;
   if (uid) {
@@ -204,11 +317,49 @@ export async function exportUserData() {
 // ---------- Profil ----------
 
 export async function getProfile() {
-  const state = getLocalState();
-  return state.profile;
+  if (supabase && authMode === "supabase") {
+    try {
+      const uid = currentUid();
+      if (uid) {
+        const { data, error } = await supabase.from("profiles").select("*").eq("id", uid).single();
+        if (!error && data) return data;
+      }
+    } catch (e) {
+      console.warn("[store] getProfile Supabase gagal, fallback lokal:", e.message);
+    }
+  }
+  return getLocalState().profile;
 }
 
 export async function updateProfile(partial = {}) {
+  if (supabase && authMode === "supabase") {
+    let settled = false;
+    try {
+      const uid = currentUid();
+      if (uid) {
+        const patch = {};
+        for (const k of ["nama","peran","jenjang","institusi","kelas_semester","jurusan_prodi","tujuan_belajar","tanggal_lahir","ortu_email","pengaturan","onboarded_at"]) {
+          if (partial[k] !== undefined) patch[k] = partial[k];
+        }
+        if (patch.tanggal_lahir === "") patch.tanggal_lahir = null;
+        const { data, error } = await supabase.from("profiles").update(patch).eq("id", uid).select().single();
+        settled = true;
+        if (error) throw new Error(error.message);
+        const s = readJSON(SESSION_KEY, null);
+        if (s?.user && patch.nama !== undefined) {
+          s.user.nama = patch.nama;
+          writeJSON(SESSION_KEY, s);
+        }
+        const st = getLocalState();
+        st.profile = { ...st.profile, ...data };
+        persist();
+        return data;
+      }
+    } catch (err) {
+      if (settled) throw err;
+      console.warn("[store] updateProfile Supabase gagal (jaringan), fallback lokal:", err.message);
+    }
+  }
   const state = getLocalState();
   const nextPengaturan = partial.pengaturan
     ? { ...state.profile.pengaturan, ...partial.pengaturan }
