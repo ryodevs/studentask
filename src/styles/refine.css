@@ -71,3 +71,15 @@ h2 { font-size: 15px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+/* --- Animasi: signature move (hero area) --- */
+@keyframes slideInFromTop {
+  from { opacity: 0; transform: translateY(-32px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-slideIn { animation: slideInFromTop 400ms ease-out forwards; }
+
+/* --- Fallback reduced-motion --- */
+@media (prefers-reduced-motion: reduce) {
+  .animate-slideIn { animation: none !important; opacity: 1 !important; }
+}
