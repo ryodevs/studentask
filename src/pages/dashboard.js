@@ -124,7 +124,7 @@ export async function renderDashboard(root, { profile, onRefresh } = {}) {
       <div class="right-column">
         <div class="panel focus-panel">
           <div class="panel-heading"><div><h2>Fokus & target mingguan</h2><p>${focusHours} / ${targetHours} jam · Streak ${streak} hari</p></div><span class="stat-icon violet">◷</span></div>
-          <div class="focus-clock">${profile?.pengaturan?.fokus_menit || 25 < 10 ? '0' + (profile?.pengaturan?.fokus_menit || 25) : profile?.pengaturan?.fokus_menit || 25}<span>:</span>00</div><!-- taste-skill-ignore -->
+<div class="focus-clock">${profile?.pengaturan?.fokus_menit || 25}<span>:</span>00</div>
           <div class="focus-caption">SIAP UNTUK MEMULAI SESI?</div>
           <button class="button button-primary button-full" data-nav="learning">Mulai fokus <span>→</span></button>
           ${
