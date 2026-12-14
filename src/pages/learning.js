@@ -268,35 +268,22 @@ export async function renderLearning(root, { profile } = {}) {
       </div>
     `;
   } else if (activeTab === "grades") {
-    const showIpk = Boolean(profile?.pengaturan?.simulasi_ipk);
     const grouped = st.grades.reduce((acc, g) => {
-      acc[g.mapel] = acc[g.mapel] || { sks: g.sks || 2, items: [] };
+      acc[g.mapel] = acc[g.mapel] || { items: [] };
       acc[g.mapel].items.push(g);
       return acc;
     }, {});
-
-    let totalSks = 0;
-    let totalBobotMutu = 0;
-    const summaryRows = Object.entries(grouped).map(([mapel, info]) => {
-      const sumW = info.items.reduce((a, b) => a + Number(b.bobot), 0);
-      const finalScore = sumW ? info.items.reduce((a, b) => a + Number(b.nilai) * Number(b.bobot), 0) / sumW : 0;
-      const mutu = nilaiKeMutu(finalScore);
-      totalSks += Number(info.sks);
-      totalBobotMutu += mutu * Number(info.sks);
-      return { mapel, sks: info.sks, finalScore: finalScore.toFixed(2), mutu: mutu.toFixed(2) };
-    });
-    const ipk = totalSks ? (totalBobotMutu / totalSks).toFixed(2) : "0.00";
 
     tabBody = `
       <div class="dashboard-grid">
         <div class="panel">
           <div class="panel-heading">
-            <div><h2>Pencatat nilai & simulasi IPK (R3)</h2><p>Skala penilaian 0–100 ${showIpk ? `· Simulasi IPK: <strong>${ipk} / 4.00</strong>` : "(Aktifkan simulasi IPK di Pengaturan)"}</p></div>
+            <div><h2>Pencatatan nilai</h2><p>Catat nilai UTS, UAS, dan tugas per mapel.</p></div>
           </div>
           <table class="tm-table">
-            <thead><tr><th>Mapel / Matkul</th><th>SKS</th><th>Nilai Akhir</th><th>Mutu (4.0)</th></tr></thead>
+            <thead><tr><th>Mapel / Matkul</th><th>Komponen</th><th>Nilai</th><th>Bobot (%)</th><th>SKS</th></tr></thead>
             <tbody>
-              ${summaryRows.map((r) => `<tr><td>${r.mapel}</td><td>${r.sks}</td><td>${r.finalScore}</td><td>${r.mutu}</td></tr>`).join("")}
+              ${Object.entries(grouped).flatMap(([mapel, info]) => info.items.map((g) => `<tr><td>${mapel}</td><td>${g.komponen}</td><td>${g.nilai}</td><td>${g.bobot}</td><td>${g.sks || 2}</td></tr>`).join("")}
             </tbody>
           </table>
         </div>

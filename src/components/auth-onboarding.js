@@ -4,7 +4,6 @@ import {
   loginWithGoogle,
   resetPassword,
   updateProfile,
-  isUnder13,
 } from "../services/store.js";
 import { showToast } from "./toast.js";
 
@@ -101,12 +100,9 @@ export function renderOnboardingScreen(root, profile, onComplete) {
     kelas_semester: profile.kelas_semester || "",
     jurusan_prodi: profile.jurusan_prodi || "",
     tujuan_belajar: [...(profile.tujuan_belajar || [])],
-    tanggal_lahir: profile.tanggal_lahir || "",
-    ortu_email: profile.ortu_email || "",
   };
 
   const draw = () => {
-    const needParent = isUnder13(draft.tanggal_lahir);
     root.innerHTML = `
       <div style="min-height:100vh;display:grid;place-items:center;padding:20px;">
         <div class="panel" style="width:100%;max-width:480px;padding:26px;">
@@ -136,16 +132,6 @@ export function renderOnboardingScreen(root, profile, onComplete) {
                   <option value="lainnya" ${draft.jenjang === "lainnya" ? "selected" : ""}>Lainnya</option>
                 </select>
               </div>
-              <div class="tm-field">
-                <label>Tanggal lahir (untuk verifikasi usia &lt; 13 tahun)</label>
-                <input class="tm-input" type="date" id="ob-dob" value="${draft.tanggal_lahir}" />
-              </div>
-              ${
-                needParent
-                  ? `<div class="tm-alert">Pengguna di bawah 13 tahun memerlukan persetujuan orang tua/wali (FR-AUTH-05).</div>
-                     <div class="tm-field"><label>Email orang tua / wali</label><input class="tm-input" type="email" id="ob-ortu" value="${draft.ortu_email}" required placeholder="ortu@email.com" /></div>`
-                  : ""
-              }
               <button class="button button-primary button-full" id="ob-next-1">Lanjut →</button>
             </div>
           `
@@ -197,19 +183,9 @@ export function renderOnboardingScreen(root, profile, onComplete) {
       </div>
     `;
 
-    root.querySelector("#ob-dob")?.addEventListener("change", (e) => {
-      draft.tanggal_lahir = e.target.value;
-      draw();
-    });
     root.querySelector("#ob-next-1")?.addEventListener("click", () => {
       draft.peran = root.querySelector("#ob-peran").value;
       draft.jenjang = root.querySelector("#ob-jenjang").value;
-      draft.tanggal_lahir = root.querySelector("#ob-dob").value;
-      if (isUnder13(draft.tanggal_lahir)) {
-        const ortu = root.querySelector("#ob-ortu")?.value?.trim();
-        if (!ortu) return showToast("Isi email orang tua/wali terlebih dahulu.");
-        draft.ortu_email = ortu;
-      }
       step = 2;
       draw();
     });
@@ -238,7 +214,6 @@ export function renderOnboardingScreen(root, profile, onComplete) {
       try {
         await updateProfile({
           ...draft,
-          tanggal_lahir: draft.tanggal_lahir || null,
           onboarded_at: new Date().toISOString(),
         });
         onComplete();

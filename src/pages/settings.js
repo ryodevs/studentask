@@ -40,11 +40,7 @@ export function renderSettings(root, { profile, onRefresh } = {}) {
           <option value="sederhana" ${cfg.tingkat_ai === "sederhana" ? "selected" : ""}>Sederhana</option>
           <option value="standar" ${!cfg.tingkat_ai || cfg.tingkat_ai === "standar" ? "selected" : ""}>Standar</option>
           <option value="mendalam" ${cfg.tingkat_ai === "mendalam" ? "selected" : ""}>Mendalam</option>
-        </select>
-      </div>
-      <div class="setting-row">
-        <div><strong>Simulasi IPK (skala 4,0)</strong><small>Tampilkan konversi nilai akhir ke IPK di halaman Belajar.</small></div>
-        <input id="cfg-ipk" type="checkbox" ${cfg.simulasi_ipk ? "checked" : ""} />
+        </div>
       </div>
       <div class="setting-row">
         <div><strong>Lencana & pencapaian ringan</strong><small>Motivasi progres mingguan (dapat dimatikan).</small></div>
@@ -72,7 +68,6 @@ export function renderSettings(root, { profile, onRefresh } = {}) {
         font_scale,
         fokus_menit: Number(root.querySelector("#cfg-fokus").value) || 25,
         tingkat_ai: root.querySelector("#cfg-ai").value,
-        simulasi_ipk: root.querySelector("#cfg-ipk").checked,
         lencana: root.querySelector("#cfg-lencana").checked,
       },
     });
