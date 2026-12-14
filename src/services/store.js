@@ -789,3 +789,45 @@ export function aiUsageKey() {
 }
 
 export const AI_DAILY_QUOTA = 10;
+
+// ---------- Upload materi ke Storage + buat ai_job ----------
+export async function uploadMateri(file) {
+  if (!supabase) throw new Error("Supabase belum tersedia. Unggah file materi hanya bisa lewat mode online.");
+  const uid = currentUid();
+  if (!uid) throw new Error("Login dulu.");
+  const fileExt = (file.name || "").split(".").pop()?.toLowerCase() || "";
+  const fileName = `${uid}/${crypto.randomUUID()}.${fileExt}`;
+  const { data, error } = await supabase.storage.from("materi").upload(fileName, file, {
+    cacheControl: "3600",
+    upsert: false,
+  });
+  if (error) throw error;
+  return { path: data.path, fullPath: data.fullPath };
+}
+
+export async function createAiJob({ jenis, tingkat, judul, hasil = null, sumberPath = null, status = "antre" }) {
+  if (!supabase) throw new Error("Supabase belum tersedia.");
+  const uid = currentUid();
+  if (!uid) throw new Error("Login dulu.");
+  const { data, error } = await supabase.from("ai_jobs").insert({
+    user_id: uid,
+    jenis,
+    tingkat,
+    judul,
+    sumber_path: sumberPath,
+    hasil,
+    status,
+    dibuat_pada: new Date().toISOString(),
+  }).select().single();
+  if (error) throw error;
+  return data;
+}
+
+export async function getAiJobs() {
+  if (!supabase) return getLocalState().ai_jobs || [];
+  const uid = currentUid();
+  if (!uid) return [];
+  const { data, error } = await supabase.from("ai_jobs").select("*").eq("user_id", uid).order("dibuat_pada", { ascending: false });
+  if (error) return [];
+  return data || [];
+}

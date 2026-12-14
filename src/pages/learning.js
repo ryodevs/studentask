@@ -168,8 +168,9 @@ export async function renderLearning(root, { profile } = {}) {
               </div>
             </div>
             <div class="tm-field"><label>Topik / Pertanyaan</label><input class="tm-input" name="judul" placeholder="Contoh: Perbedaan Stack dan Queue" /></div>
-            <div class="tm-field"><label>Tempel materi atau unggah file (PDF / Word / TXT)</label><textarea class="tm-textarea" name="teks" placeholder="Tempel teks materi kuliah/pelajaran di sini..."></textarea></div>
-            <div class="tm-field"><input class="tm-input" type="file" name="file" accept=".pdf,.doc,.docx,.txt" /></div>
+            <div class="tm-field"><label>Tempel materi atau unggah file (PDF / Word / TXT / Audio / Video)</label><textarea class="tm-textarea" name="teks" placeholder="Tempel teks materi kuliah/pelajaran di sini..."></textarea></div>
+            <div class="tm-field"><input class="tm-input" type="file" name="file" accept=".pdf,.doc,.docx,.txt,.md,.mp3,.mp4,.wav,.m4a,.webm" /></div>
+            <div class="tm-field"><label>Tautan YouTube (opsional)</label><input class="tm-input" name="youtube" placeholder="https://youtu.be/..." /></div>
             <button class="button button-primary button-full" type="submit" id="ai-submit-btn">Proses dengan AI</button>
           </form>
         </div>
@@ -419,10 +420,12 @@ export async function renderLearning(root, { profile } = {}) {
     submitBtn.disabled = true;
     submitBtn.textContent = "Memproses...";
     try {
+      const youtube = fd.get("youtube")?.trim() || "";
+      const judulWithYt = youtube ? `${fd.get("judul")} ${youtube}` : fd.get("judul");
       const res = await runAiTask({
         jenis: fd.get("jenis"),
         tingkat: fd.get("tingkat"),
-        judul: fd.get("judul"),
+        judul: judulWithYt,
         teks: fd.get("teks"),
         file: fd.get("file")?.size ? fd.get("file") : null,
       });

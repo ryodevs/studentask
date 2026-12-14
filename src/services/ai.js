@@ -3,6 +3,9 @@ import {
   saveLocalState,
   AI_DAILY_QUOTA,
   aiUsageKey,
+  uploadMateri,
+  createAiJob,
+  getAiJobs,
 } from "./store.js";
 
 function readUsage() {
@@ -40,22 +43,88 @@ function stylePrefix(tingkat) {
   return "Ringkasan:";
 }
 
-// ponytail: tanpa kunci Gemini/Edge Function, AI menghasilkan ringkasan/kuis/flashcard
-// berbasis teks masukan secara lokal. Sambungkan supabase/functions/ai-summarizer +
-// kunci API untuk keluaran model sungguhan (bentuk respons tetap sama).
+function isTextFile(file) {
+  const ext = (file.name || "").split(".").pop()?.toLowerCase() || "";
+  return ["txt", "md", "csv", "json", "html", "htm"].includes(ext);
+}
+
+function isVideoFile(file) {
+  const ext = (file.name || "").split(".").pop()?.toLowerCase() || "";
+  return ["mp4", "mov", "m4a", "mp3", "wav", "webm"].includes(ext);
+}
+
+function extractYouTubeId(url) {
+  if (!url) return null;
+  const patterns = [
+    /(?:youtube\.com\/watch\?v=)([\w-]{11})/,
+    /(?:youtu\.be\/)([\w-]{11})/,
+    /(?:youtube\.com\/embed\/)([\w-]{11})/,
+  ];
+  for (const p of patterns) {
+    const m = url.match(p);
+    if (m) return m[1];
+  }
+  return null;
+}
+
+async function extractTextFromFile(file) {
+  const ext = (file.name || "").split(".").pop()?.toLowerCase() || "";
+  if (isTextFile(file)) {
+    return await file.text();
+  }
+  // Binary file (PDF, DOCX, image, video) - cannot extract text client-side
+  // Upload to Storage for Edge Function processing later
+  return null;
+}
+
+// ponytail: AI lokal sebagai fallback. Sambungkan Edge Function ai-summarizer + kunci API
+// untuk model sungguhan. File binary diunggah ke Storage 'materi' dan ai_job ditandai 'antre'.
 export async function runAiTask({ jenis, tingkat = "standar", judul = "", teks = "", file = null }) {
   if ((await getRemainingAiQuota()) <= 0) {
     throw new Error("Kuota AI hari ini habis (10/10). Coba lagi besok.");
   }
 
   let body = String(teks || "").trim();
-  if (file && typeof file.text === "function") {
-    try {
-      const fileText = await file.text();
-      if (fileText && fileText.trim()) body = `${body}\n${fileText}`.trim();
-    } catch {
-      /* file biner/PDF: lewati ekstraksi */
+  let sumberPath = null;
+  let fileInfo = "";
+
+  if (file) {
+    if (isVideoFile(file)) {
+      // Video/audio: upload ke Storage, ai_job ditandai antre untuk Edge Function
+      try {
+        const uploaded = await uploadMateri(file);
+        sumberPath = uploaded.path;
+        fileInfo = `\n[File audio/video diunggah: ${file.name} — menunggu proses AI]`;
+      } catch (e) {
+        throw new Error("Gagal unggah file audio/video: " + e.message);
+      }
+    } else if (isTextFile(file)) {
+      try {
+        const fileText = await file.text();
+        if (fileText && fileText.trim()) {
+          body = `${body}\n${fileText}`.trim();
+          fileInfo = `\n[Dari file: ${file.name}]`;
+        }
+      } catch {
+        /* abaikan */
+      }
+    } else {
+      // PDF, DOCX, gambar, dll — upload ke Storage untuk diproses Edge Function
+      try {
+        const uploaded = await uploadMateri(file);
+        sumberPath = uploaded.path;
+        fileInfo = `\n[File diunggah: ${file.name} — menunggu proses AI]`;
+      } catch (e) {
+        throw new Error("Gagal unggah file: " + e.message);
+      }
     }
+  }
+
+  // YouTube link di teks/judul
+  const ytId = extractYouTubeId(judul) || extractYouTubeId(body);
+  if (ytId && !body.includes("YouTube")) {
+    body += `\n[YouTube video ID: ${ytId} — transcript menunggu proses AI]`;
+    fileInfo += `\n[YouTube: ${ytId}]`;
   }
 
   const topik = String(judul || "").trim() || "materi yang diminta";
@@ -89,23 +158,42 @@ export async function runAiTask({ jenis, tingkat = "standar", judul = "", teks =
   } else {
     hasil =
       `${stylePrefix(tingkat)} ${topik}\n\n` +
-      (points.length
-        ? points.slice(0, 8).map((p) => `• ${p}`).join("\n")
-        : `Belum ada teks materi. Tempel materi pelajaran/kuliah di kolom teks atau unggah file TXT/Word lalu proses ulang.`);
+      (points.length ? points.slice(0, 8).map((p) => `• ${p}`).join("\n") : `Belum ada teks materi. Tempel materi pelajaran/kuliah di kolom teks atau unggah file TXT/Word lalu proses ulang.`);
   }
+
+  hasil += fileInfo;
 
   const used = bumpUsage();
   const state = getLocalState();
   state.ai_jobs = state.ai_jobs || [];
+  const jobId = crypto.randomUUID();
   state.ai_jobs.unshift({
-    id: crypto.randomUUID(),
+    id: jobId,
     jenis,
     tingkat,
     judul: topik,
     hasil,
+    sumber_path: sumberPath,
     dibuat_pada: new Date().toISOString(),
+    status: sumberPath ? "antre" : "selesai",
   });
   saveLocalState(state);
 
-  return { hasil, flashcards, sisa_kuota: Math.max(0, AI_DAILY_QUOTA - used) };
+  // Simpan ke Supabase ai_jobs jika tersedia
+  try {
+    await createAiJob({
+      jenis,
+      tingkat,
+      judul: topik,
+      hasil: sumberPath ? null : hasil,
+      sumberPath,
+      status: sumberPath ? "antre" : "selesai",
+    });
+  } catch {
+    /* Supabase tidak tersedia, tetep simpan lokal */
+  }
+
+  return { hasil, flashcards, sisa_kuota: Math.max(0, AI_DAILY_QUOTA - used), jobId };
 }
+
+export { getAiJobs };
