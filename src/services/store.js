@@ -446,6 +446,11 @@ export function isUnder13(tanggalLahir) {
 export function getLocalState() {
   const uid = currentUid();
   if (!uid) {
+    const localState = readJSON(stateKey("local"), null);
+    if (localState) {
+      cache = { uid: null, state: localState };
+      return cache.state;
+    }
     return cache.state || (cache = { uid: null, state: defaultState({ id: "guest" }) }).state;
   }
   if (cache.uid !== uid || !cache.state) {
