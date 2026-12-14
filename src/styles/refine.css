@@ -1,8 +1,7 @@
 /* refine.css — peningkatan keterbacaan, kontras & kejelasan. Diimport terakhir. */
 
-/* --- Kontras teks lebih baik --- */
-:root { --muted: #5f6472; --muted-2: #767b88; }
-:root[data-theme="dark"] { --muted: #a7aeba; --muted-2: #8a91a0; }
+/* --- Flat surfaces: no shadows on elements at rest --- */
+:root { --shadow: none; }
 
 /* --- Hierarki tipografi (naikkan teks kecil ke ukuran terbaca) --- */
 h2 { font-size: 15px; }
