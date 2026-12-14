@@ -38,7 +38,6 @@ export async function renderLearning(root, { profile } = {}) {
         ["ai", `Asisten AI (${quota}/10)`],
         ["flashcards", "Flashcard SM-2"],
         ["schedule", "Jadwal & Rencana Ujian"],
-        ["grades", "Nilai & Simulasi IPK"],
         ["converter", "Konverter File"],
       ]
         .map(
@@ -274,6 +273,13 @@ export async function renderLearning(root, { profile } = {}) {
       return acc;
     }, {});
 
+    const rows = [];
+    Object.entries(grouped).forEach(([mapel, info]) => {
+      info.items.forEach((g) => {
+        rows.push(`<tr><td>${mapel}</td><td>${g.komponen}</td><td>${g.nilai}</td><td>${g.bobot}</td><td>${g.sks || 2}</td></tr>`);
+      });
+    });
+
     tabBody = `
       <div class="dashboard-grid">
         <div class="panel">
@@ -283,7 +289,7 @@ export async function renderLearning(root, { profile } = {}) {
           <table class="tm-table">
             <thead><tr><th>Mapel / Matkul</th><th>Komponen</th><th>Nilai</th><th>Bobot (%)</th><th>SKS</th></tr></thead>
             <tbody>
-              ${Object.entries(grouped).flatMap(([mapel, info]) => info.items.map((g) => `<tr><td>${mapel}</td><td>${g.komponen}</td><td>${g.nilai}</td><td>${g.bobot}</td><td>${g.sks || 2}</td></tr>`).join("")}
+              ${rows.join("")}
             </tbody>
           </table>
         </div>
