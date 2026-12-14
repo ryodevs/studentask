@@ -8,6 +8,9 @@ import {
   getAiJobs,
 } from "./store.js";
 
+const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY || null;
+const GEMINI_MODEL = "gemini-1.5-flash-latest";
+
 function readUsage() {
   try {
     return Number(localStorage.getItem(aiUsageKey()) || 0) || 0;
@@ -77,6 +80,31 @@ async function extractTextFromFile(file) {
   return null;
 }
 
+// Panggil Gemini API langsung dari klien (API key exposed di env, OK untuk MVP)
+async function callGeminiApi(prompt) {
+  if (!GEMINI_API_KEY) throw new Error("VITE_GEMINI_API_KEY belum diatur");
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: {
+        temperature: 0.7,
+        topK: 40,
+        topP: 0.95,
+        maxOutputTokens: 2048,
+      },
+    }),
+  });
+  if (!res.ok) {
+    const errText = await res.text().catch(() => "");
+    throw new Error(`Gemini API ${res.status}: ${errText}`);
+  }
+  const data = await res.json();
+  return data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+}
+
 // ponytail: AI lokal sebagai fallback. Sambungkan Edge Function ai-summarizer + kunci API
 // untuk model sungguhan. File binary diunggah ke Storage 'materi' dan ai_job ditandai 'antre'.
 export async function runAiTask({ jenis, tingkat = "standar", judul = "", teks = "", file = null }) {
@@ -128,37 +156,65 @@ export async function runAiTask({ jenis, tingkat = "standar", judul = "", teks =
   }
 
   const topik = String(judul || "").trim() || "materi yang diminta";
-  const points = splitPoints(body);
   let hasil = "";
   let flashcards = null;
 
-  if (jenis === "kuis") {
-    const q = points.slice(0, 5);
-    hasil =
-      `Kuis latihan: ${topik} (${tingkat})\n\n` +
-      (q.length
-        ? q
-            .map(
-              (p, i) =>
-                `${i + 1}. Soal: Berdasarkan materi — "${p.slice(0, 80)}${p.length > 80 ? "..." : ""}"\n   Jawaban: ulangi & jelaskan poin ini dengan kata sendiri.\n`
-            )
-            .join("\n")
-        : `1. Buat 3 pertanyaan esai tentang ${topik} lalu jawab tanpa melihat catatan.\n`);
-  } else if (jenis === "flashcard") {
-    const base = points.length ? points : [`Apa itu ${topik}?`, `Mengapa ${topik} penting?`, `Contoh ${topik}?`];
-    flashcards = base.slice(0, 6).map((p) => ({
-      depan: p.length > 90 ? `Jelaskan: ${topik}` : p,
-      belakang: `Poin kunci: ${p}`,
-    }));
-    hasil = `Dibuat ${flashcards.length} kartu untuk ${topik}. Klik "Simpan Flashcard" untuk menambahkannya.`;
-  } else if (jenis === "tanya_materi") {
-    hasil =
-      `Tanya materi: ${topik} (${tingkat})\n\n` +
-      (points.length ? points.slice(0, 6).map((p) => `• ${p}`).join("\n") : `Belum ada materi yang ditempel. Tempel catatan/bab lalu proses ulang untuk pembahasan bertahap tentang ${topik}.`);
-  } else {
-    hasil =
-      `${stylePrefix(tingkat)} ${topik}\n\n` +
-      (points.length ? points.slice(0, 8).map((p) => `• ${p}`).join("\n") : `Belum ada teks materi. Tempel materi pelajaran/kuliah di kolom teks atau unggah file TXT/Word lalu proses ulang.`);
+  // Coba Gemini API dulu kalau ada kunci
+  if (GEMINI_API_KEY) {
+    try {
+      const prompt = `
+Anda adalah asisten belajar untuk siswa/mahasiswa Indonesia. Jenis tugas: ${jenis}. Tingkat bahasa: ${tingkat}.
+Topik: ${topik}
+
+Materi input:
+${body || "(tidak ada teks materi)"}
+
+Buat hasil sesuai jenis tugas tersebut dalam bahasa Indonesia, jelas, dan mudah dipahami.
+`;
+      const aiHasil = await callGeminiApi(prompt);
+      if (aiHasil && aiHasil.trim()) {
+        hasil = aiHasil.trim();
+      } else {
+        throw new Error("Hasil AI kosong");
+      }
+    } catch (err) {
+      console.warn("[store] Gemini AI gagal, fallback lokal:", err.message);
+      // fallback ke AI lokal di bawah
+    }
+  }
+
+  // Jika belum ada hasil (GAGAL atau tidak ada kunci), gunakan AI lokal
+  if (!hasil) {
+    const points = splitPoints(body);
+
+    if (jenis === "kuis") {
+      const q = points.slice(0, 5);
+      hasil =
+        `Kuis latihan: ${topik} (${tingkat})\n\n` +
+        (q.length
+          ? q
+              .map(
+                (p, i) =>
+                  `${i + 1}. Soal: Berdasarkan materi — "${p.slice(0, 80)}${p.length > 80 ? "..." : ""}"\n   Jawaban: ulangi & jelaskan poin ini dengan kata sendiri.\n`
+              )
+              .join("\n")
+          : `1. Buat 3 pertanyaan esai tentang ${topik} lalu jawab tanpa melihat catatan.\n`);
+    } else if (jenis === "flashcard") {
+      const base = points.length ? points : [`Apa itu ${topik}?`, `Mengapa ${topik} penting?`, `Contoh ${topik}?`];
+      flashcards = base.slice(0, 6).map((p) => ({
+        depan: p.length > 90 ? `Jelaskan: ${topik}` : p,
+        belakang: `Poin kunci: ${p}`,
+      }));
+      hasil = `Dibuat ${flashcards.length} kartu untuk ${topik}. Klik "Simpan Flashcard" untuk menambahkannya.`;
+    } else if (jenis === "tanya_materi") {
+      hasil =
+        `Tanya materi: ${topik} (${tingkat})\n\n` +
+        (points.length ? points.slice(0, 6).map((p) => `• ${p}`).join("\n") : `Belum ada materi yang ditempel. Tempel catatan/bab lalu proses ulang untuk pembahasan bertahap tentang ${topik}.`);
+    } else {
+      hasil =
+        `${stylePrefix(tingkat)} ${topik}\n\n` +
+        (points.length ? points.slice(0, 8).map((p) => `• ${p}`).join("\n") : `Belum ada teks materi. Tempel materi pelajaran/kuliah di kolom teks atau unggah file TXT/Word lalu proses ulang.`);
+    }
   }
 
   hasil += fileInfo;
