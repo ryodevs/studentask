@@ -136,8 +136,8 @@ function ensureState(user) {
 }
 
 function persist() {
-  if (!cache.uid) return;
-  writeJSON(stateKey(cache.uid), cache.state);
+  const uid = currentUid() || cache.uid || "local";
+  writeJSON(stateKey(uid), cache.state);
   schedulePush();
 }
 
