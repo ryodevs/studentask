@@ -8,18 +8,78 @@ create extension if not exists pg_trgm  with schema extensions;
 create extension if not exists pgcrypto with schema extensions;
 
 -- ---------- Tipe enum ----------
-create type public.peran_pengguna   as enum ('pengurus', 'anggota');
-create type public.peran_kelas      as enum ('pengurus', 'anggota');
-create type public.jenjang          as enum ('sd', 'smp', 'sma_smk', 'diploma', 'sarjana', 'pascasarjana', 'lainnya');
-create type public.jenis_tugas      as enum ('pr', 'ujian', 'kuis', 'laporan', 'proyek');
-create type public.prioritas_tugas  as enum ('rendah', 'sedang', 'tinggi');
-create type public.status_tugas     as enum ('belum_selesai', 'sedang_dikerjakan', 'selesai');
-create type public.kanal_pengingat  as enum ('in_app', 'email', 'push');
-create type public.jenis_ujian      as enum ('uts', 'uas', 'ulangan', 'lainnya');
-create type public.jenis_sesi       as enum ('fokus', 'istirahat');
-create type public.tingkat_ringkasan as enum ('sederhana', 'standar', 'mendalam');
-create type public.jenis_ai_job     as enum ('ringkasan', 'kuis', 'tanya_materi', 'flashcard');
-create type public.status_ai_job    as enum ('antre', 'diproses', 'selesai', 'gagal');
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'peran_pengguna') THEN
+    CREATE TYPE public.peran_pengguna AS ENUM ('pengurus', 'anggota');
+  END IF;
+END $$;
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'peran_kelas') THEN
+    CREATE TYPE public.peran_kelas AS ENUM ('pengurus', 'anggota');
+  END IF;
+END $$;
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'jenjang') THEN
+    CREATE TYPE public.jenjang AS ENUM ('sd', 'smp', 'sma_smk', 'diploma', 'sarjana', 'pascasarjana', 'lainnya');
+  END IF;
+END $$;
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'jenis_tugas') THEN
+    CREATE TYPE public.jenis_tugas AS ENUM ('pr', 'ujian', 'kuis', 'laporan', 'proyek');
+  END IF;
+END $$;
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'prioritas_tugas') THEN
+    CREATE TYPE public.prioritas_tugas AS ENUM ('rendah', 'sedang', 'tinggi');
+  END IF;
+END $$;
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'status_tugas') THEN
+    CREATE TYPE public.status_tugas AS ENUM ('belum_selesai', 'sedang_dikerjakan', 'selesai');
+  END IF;
+END $$;
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'kanal_pengingat') THEN
+    CREATE TYPE public.kanal_pengingat AS ENUM ('in_app', 'email', 'push');
+  END IF;
+END $$;
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'jenis_ujian') THEN
+    CREATE TYPE public.jenis_ujian AS ENUM ('uts', 'uas', 'ulangan', 'lainnya');
+  END IF;
+END $$;
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'jenis_sesi') THEN
+    CREATE TYPE public.jenis_sesi AS ENUM ('fokus', 'istirahat');
+  END IF;
+END $$;
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'tingkat_ringkasan') THEN
+    CREATE TYPE public.tingkat_ringkasan AS ENUM ('sederhana', 'standar', 'mendalam');
+  END IF;
+END $$;
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'jenis_ai_job') THEN
+    CREATE TYPE public.jenis_ai_job AS ENUM ('ringkasan', 'kuis', 'tanya_materi', 'flashcard');
+  END IF;
+END $$;
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'status_ai_job') THEN
+    CREATE TYPE public.status_ai_job AS ENUM ('antre', 'diproses', 'selesai', 'gagal');
+  END IF;
+END $$;
 
 -- ---------- Helper umum ----------
 create or replace function public.set_diubah_pada()
