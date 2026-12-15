@@ -649,11 +649,13 @@ async function _loadClassesFromSupabase() {
   const uid = currentUid();
   if (!uid) return [];
   const st = getLocalState();
-  const { data: memberships } = await supabase.from("class_members").select("kelas_id, peran_di_kelas").eq("user_id", uid);
+  const { data: memberships, error: memErr } = await supabase.from("class_members").select("kelas_id, peran_di_kelas").eq("user_id", uid);
+  if (memErr) throw new Error(memErr.message);
   const kelasIds = (memberships || []).map((m) => m.kelas_id);
   let kelasRows = [];
   if (kelasIds.length) {
-    const { data } = await supabase.from("classes").select("*").in("id", kelasIds);
+    const { data, error } = await supabase.from("classes").select("*").in("id", kelasIds);
+    if (error) throw new Error(error.message);
     kelasRows = data || [];
   }
   const results = [];
@@ -667,13 +669,10 @@ async function _loadClassesFromSupabase() {
       dibuat_oleh: k.pembuat,
       dibuat_pada: k.dibuat_pada || k.diubah_pada,
       members,
-      member_progress: {},
+      member_progress: (st.classes || []).find((c) => c.id === k.id)?.member_progress || {},
     });
   }
-  const existingById = {};
-  (st.classes || []).forEach((c) => { if (c.id) existingById[c.id] = c; });
-  results.forEach((c) => { existingById[c.id] = c; });
-  st.classes = Object.values(existingById);
+  st.classes = results;
   persist();
   return st.classes;
 }
@@ -770,6 +769,17 @@ export async function updateClassMemberRole(classId, userId, role) {
   const state = getLocalState();
   const cls = state.classes.find((c) => c.id === classId);
   if (!cls) return;
+
+  if (supabase && authMode === "supabase") {
+    const uid = currentUid();
+    if (!uid) throw new Error("Belum login.");
+    const query = role === "kick"
+      ? supabase.from("class_members").delete().eq("kelas_id", classId).eq("user_id", userId)
+      : supabase.from("class_members").update({ peran_di_kelas: role }).eq("kelas_id", classId).eq("user_id", userId);
+    const { error } = await query;
+    if (error) throw new Error(error.message.includes("akses_ditolak") ? "Hanya pengurus yang boleh mengubah anggota." : error.message);
+  }
+
   if (role === "kick") {
     cls.members = cls.members.filter((m) => m.user_id !== userId);
     Object.values(cls.member_progress || {}).forEach((list) => {
