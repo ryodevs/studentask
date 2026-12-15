@@ -138,6 +138,7 @@ function ensureState(user) {
 function persist() {
   const uid = currentUid() || cache.uid || "local";
   writeJSON(stateKey(uid), cache.state);
+  if (supabase && authMode === "supabase") localSeq++;
   schedulePush();
 }
 
@@ -146,10 +147,22 @@ function persist() {
 // Cukup untuk sinkron lintas-perangkat satu pengguna (RLS owner-only). Naik level ke
 // tabel ternormalisasi per-entitas bila butuh kolaborasi real-time antar user.
 let pushTimer = null;
+// localSeq/pushedSeq: jaga agar hydrate dari Supabase tidak menimpa perubahan lokal
+// yang belum sempat ter-push (race 700ms debounce → UI sempat balik ke status lama).
+let localSeq = 0;
+let pushedSeq = 0;
 
 function hydrateStateFromProfile(prof) {
   if (!prof || !prof.id) return;
   const uid = prof.id;
+  // Ada perubahan lokal yang belum terkirim: pertahankan state lokal, cukup segarkan profil.
+  if (cache.uid === uid && cache.state && localSeq > pushedSeq) {
+    cache.state.profile = { ...(cache.state.profile || {}), ...prof };
+    cache.state.profile.pengaturan = { ...defaultPengaturan(), ...(prof.pengaturan || {}) };
+    writeJSON(stateKey(uid), cache.state);
+    return;
+  }
+  if (cache.uid !== uid) { localSeq = 0; pushedSeq = 0; }
   const base = defaultState({ id: uid });
   const stored = prof.pengaturan && prof.pengaturan.__state ? prof.pengaturan.__state : null;
   let state;
@@ -173,6 +186,7 @@ function schedulePush() {
 
 function pushStateToSupabase() {
   if (!supabase || authMode !== "supabase" || !cache.uid || !cache.state) return;
+  const mySeq = localSeq;
   const state = cache.state;
   const prof = state.profile || {};
   const pengaturan = { ...(prof.pengaturan || {}), __state: { ...state, profile: undefined } };
@@ -181,7 +195,8 @@ function pushStateToSupabase() {
     .update({ pengaturan })
     .eq("id", cache.uid)
     .then(({ error }) => {
-      if (error) console.warn("[store] push state gagal:", error.message);
+      if (error) { console.warn("[store] push state gagal:", error.message); return; }
+      pushedSeq = Math.max(pushedSeq, mySeq);
     });
 }
 
