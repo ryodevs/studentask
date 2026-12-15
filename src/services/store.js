@@ -636,11 +636,71 @@ export async function suggestWorkDays(isoDeadline) {
 
 // ---------- Kelas ----------
 
+async function _fetchClassMembers(kelasId) {
+  try {
+    const { data: mems } = await supabase.rpc("anggota_kelas", { p_kelas: kelasId });
+    return (mems || []).map((m) => ({ user_id: m.user_id, nama: m.nama, peran_di_kelas: m.peran_di_kelas }));
+  } catch {
+    return [];
+  }
+}
+
+async function _loadClassesFromSupabase() {
+  const uid = currentUid();
+  if (!uid) return [];
+  const st = getLocalState();
+  const { data: memberships } = await supabase.from("class_members").select("kelas_id, peran_di_kelas").eq("user_id", uid);
+  const kelasIds = (memberships || []).map((m) => m.kelas_id);
+  let kelasRows = [];
+  if (kelasIds.length) {
+    const { data } = await supabase.from("classes").select("*").in("id", kelasIds);
+    kelasRows = data || [];
+  }
+  const results = [];
+  for (const k of kelasRows) {
+    const members = await _fetchClassMembers(k.id);
+    results.push({
+      id: k.id,
+      nama: k.nama,
+      deskripsi: k.deskripsi,
+      kode_kelas: k.kode_kelas,
+      dibuat_oleh: k.pembuat,
+      dibuat_pada: k.dibuat_pada || k.diubah_pada,
+      members,
+      member_progress: {},
+    });
+  }
+  const existingById = {};
+  (st.classes || []).forEach((c) => { if (c.id) existingById[c.id] = c; });
+  results.forEach((c) => { existingById[c.id] = c; });
+  st.classes = Object.values(existingById);
+  persist();
+  return st.classes;
+}
+
 export async function getClassesData() {
+  if (supabase && authMode === "supabase") {
+    return await _loadClassesFromSupabase();
+  }
   return getLocalState().classes;
 }
 
 export async function createClass({ nama, deskripsi } = {}) {
+  if (supabase && authMode === "supabase") {
+    const uid = currentUid();
+    if (!uid) throw new Error("Belum login.");
+    const { data, error } = await supabase.from("classes").insert({ nama: String(nama || "").trim(), deskripsi: String(deskripsi || "").trim(), pembuat: uid }).select().single();
+    if (error) throw new Error(error.message.includes("adalah_pengurus_akun") ? "Hanya pengurus yang boleh membuat kelas." : error.message);
+    const clsRow = data;
+    const members = await _fetchClassMembers(clsRow.id);
+    const cls = { id: clsRow.id, nama: clsRow.nama, deskripsi: clsRow.deskripsi, kode_kelas: clsRow.kode_kelas, dibuat_oleh: clsRow.pembuat, dibuat_pada: clsRow.dibuat_pada || clsRow.diubah_pada, members, member_progress: {} };
+    const st = getLocalState();
+    st.classes = st.classes.filter((c) => c.id !== cls.id);
+    st.classes.push(cls);
+    persist();
+    return cls;
+  }
+
   const state = getLocalState();
   const cls = {
     id: crypto.randomUUID(),
@@ -658,19 +718,46 @@ export async function createClass({ nama, deskripsi } = {}) {
 }
 
 export async function joinClassByCode(kode) {
+  if (supabase && authMode === "supabase") {
+    const uid = currentUid();
+    if (!uid) throw new Error("Belum login.");
+    const code = String(kode || "").trim().toUpperCase();
+    const { data: kelasId, error } = await supabase.rpc("gabung_kelas", { p_kode: code });
+    if (error) throw new Error(error.message.includes("kode_kelas_tidak_valid") ? "Kode kelas tidak ditemukan." : error.message.includes("belum_login") ? "Belum login." : error.message);
+    const { data: clsRow } = await supabase.from("classes").select("*").eq("id", kelasId).single();
+    if (!clsRow) throw new Error("Kelas tidak ditemukan setelah bergabung.");
+    const members = await _fetchClassMembers(clsRow.id);
+    const cls = { id: clsRow.id, nama: clsRow.nama, deskripsi: clsRow.deskripsi, kode_kelas: clsRow.kode_kelas, dibuat_oleh: clsRow.pembuat, dibuat_pada: clsRow.dibuat_pada || clsRow.diubah_pada, members, member_progress: {} };
+    const st = getLocalState();
+    if (!st.classes.find((c) => c.id === cls.id)) st.classes.push(cls);
+    persist();
+    return cls;
+  }
+
   const state = getLocalState();
   const code = String(kode || "").trim().toUpperCase();
   const cls = state.classes.find((c) => c.kode_kelas === code);
   if (!cls) throw new Error("Kode kelas tidak ditemukan.");
-  const uid = state.profile?.id;
-  if (!cls.members.some((m) => m.user_id === uid)) {
-    cls.members.push({ user_id: uid, nama: state.profile?.nama || "Anggota", peran_di_kelas: "anggota" });
+  if (!cls.members.some((m) => m.user_id === state.profile?.id)) {
+    cls.members.push({ user_id: state.profile?.id, nama: state.profile?.nama || "Anggota", peran_di_kelas: "anggota" });
     persist();
   }
   return cls;
 }
 
 export async function rotateClassCode(classId) {
+  if (supabase && authMode === "supabase") {
+    const uid = currentUid();
+    if (!uid) throw new Error("Belum login.");
+    const { data: kode, error } = await supabase.rpc("ganti_kode_kelas", { p_kelas: classId });
+    if (error) throw new Error(error.message.includes("akses_ditolak") ? "Hanya pengurus yang boleh mengganti kode." : error.message);
+    const st = getLocalState();
+    const cls = st.classes.find((c) => c.id === classId);
+    if (cls) cls.kode_kelas = kode;
+    persist();
+    return kode;
+  }
+
   const state = getLocalState();
   const cls = state.classes.find((c) => c.id === classId);
   if (!cls) throw new Error("Kelas tidak ditemukan.");
