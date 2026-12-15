@@ -33,7 +33,7 @@ function mirrorSession(session) {
   const u = session.user;
   const nama = u.user_metadata?.full_name || u.user_metadata?.name || (u.email ? u.email.split("@")[0] : "");
   const appUser = { id: u.id, email: u.email, nama };
-  writeJSON(SESSION_KEY, { user: appUser });
+  writeJSON(SESSION_KEY, { user: appUser, mode: "supabase" });
   return { user: appUser };
 }
 
@@ -208,6 +208,7 @@ export function currentUid() {
 // ---------- Sesi & Autentikasi ----------
 
 export async function getSession() {
+  console.info("[store] supabase:", Boolean(supabase), "authMode:", authMode);
   if (supabase) {
     try {
       const { data } = await supabase.auth.getSession();
@@ -225,6 +226,14 @@ export async function getSession() {
           /* profil belum ada: biarkan default lokal */
         }
         return mirrored;
+      }
+      // Supabase aktif tapi tidak ada sesi: bersihkan sesi lokal lama supaya kelas
+      // ikut disimpan ke Supabase (kalau biarkan, kelas tetap lokal / cross-device gagal).
+      const local = readJSON(SESSION_KEY, null);
+      if (local && local.mode !== "supabase") {
+        console.warn("[store] Sesi lokal lama dihapus. Supabase aktif — silakan masuk lewat Supabase.");
+        localStorage.removeItem(SESSION_KEY);
+        cache = { uid: null, state: null };
       }
     } catch {
       /* jaringan gagal: pakai cache lokal */
@@ -263,7 +272,7 @@ export async function registerWithEmail(email, password, nama) {
   const user = { id: crypto.randomUUID(), email, nama: String(nama || "").trim() };
   accounts[email] = { id: user.id, nama: user.nama, password: await sha256(password) };
   writeJSON(ACCOUNTS_KEY, accounts);
-  writeJSON(SESSION_KEY, { user });
+  writeJSON(SESSION_KEY, { user, mode: "local" });
   ensureState(user);
   cache = { uid: user.id, state: null };
   authMode = "local";
@@ -292,7 +301,7 @@ export async function loginWithEmail(email, password) {
   if (!acc) throw new Error("Akun tidak ditemukan. Daftar terlebih dahulu.");
   if (acc.password !== (await sha256(password))) throw new Error("Kata sandi salah.");
   const user = { id: acc.id, email, nama: acc.nama || "" };
-  writeJSON(SESSION_KEY, { user });
+  writeJSON(SESSION_KEY, { user, mode: "local" });
   ensureState(user);
   cache = { uid: user.id, state: null };
   authMode = "local";
@@ -323,7 +332,7 @@ export async function loginWithGoogle() {
     writeJSON(ACCOUNTS_KEY, accounts);
   }
   const user = { id: acc.id, email, nama: acc.nama };
-  writeJSON(SESSION_KEY, { user });
+  writeJSON(SESSION_KEY, { user, mode: "local" });
   ensureState(user);
   cache = { uid: user.id, state: null };
   authMode = "local";
