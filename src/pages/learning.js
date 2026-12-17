@@ -64,44 +64,7 @@ export async function renderLearning(root, { profile } = {}) {
 
     tabBody = `
       <div class="learning-grid">
-        <article class="panel learning-feature">
-          <span class="feature-symbol">◷</span>
-          <span class="muted-small">POMODORO TIMER (R2)</span>
-          <h2>Fokus pada satu hal.</h2>
-          <p>Durasi ${profile?.pengaturan?.fokus_menit || 25} menit fokus / ${profile?.pengaturan?.istirahat_menit || 5} menit istirahat.</p>
-          <div class="tm-field" style="margin-top:12px;">
-            <label>Kaitkan ke tugas (opsional)</label>
-            <select class="tm-input" id="timer-task">
-              <option value="">Sesi belajar umum</option>
-              ${tasks
-                .filter((t) => t.status !== "selesai")
-                .map((t) => `<option value="${t.id}" ${selectedTaskId === t.id ? "selected" : ""}>${t.judul} (${t.mapel || "Umum"})</option>`)
-                .join("")}
-            </select>
-          </div>
-          <div class="large-clock" id="pomodoro-clock">${formatClock(timerSeconds)}</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="button button-primary" id="btn-timer-toggle">${timerRunning ? "Jeda timer" : "Mulai timer"}</button>
-            <button class="button button-secondary" id="btn-timer-reset">Reset</button>
-            <button class="button button-secondary" id="btn-timer-complete">Catat sesi selesai</button>
-          </div>
-        </article>
-
-        <article class="panel learning-card">
-          <span class="stat-icon violet">▤</span>
-          <h2>Statistik fokus mingguan</h2>
-          <p>Total tercatat: <strong>${totalMinutes} menit</strong> dari ${(st.study_sessions || []).length} sesi fokus.</p>
-          <div class="tm-bar-chart">
-            ${Object.entries(bySubject)
-              .map(([mapel, val]) => {
-                const pct = val.total ? Math.round((val.done / val.total) * 100) : 0;
-                return `<div class="tm-bar-row"><div style="display:flex;justify-content:space-between;"><span>${mapel}</span><strong>${val.done}/${val.total} (${pct}%)</strong></div><div class="tm-bar-track"><div class="tm-bar-fill" style="width:${pct}%"></div></div></div>`;
-              })
-              .join("")}
-          </div>
-        </article>
-
-        <article class="panel learning-card">
+        <article class="panel learning-card" style="grid-column: span 2;">
           <span class="stat-icon amber">${icons.star(16)}</span>
           <h2>Asisten Belajar AI</h2>
           <p>Ringkas materi, buat kuis latihan, tanya materi bertahap, atau buat flashcard otomatis.</p>
