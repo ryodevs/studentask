@@ -132,9 +132,7 @@ export async function renderLearning(root, { profile } = {}) {
         <div class="panel">
           <h2>Tulis catatan baru</h2>
           <form class="tm-form" id="note-form" style="margin-top:12px;">
-            <div class="tm-field"><label>Judul catatan</label><input class="tm-input" name="judul" required placeholder="Contoh: Rangkuman Bab 3" /></div>
-            <div class="tm-field"><label>Mapel / Matkul</label><input class="tm-input" name="mapel" placeholder="Contoh: Struktur Data" /></div>
-            <div class="tm-field"><label>Isi catatan</label><textarea class="tm-textarea" name="isi" required placeholder="Tulis poin-poin penting..."></textarea></div>
+            <div class="tm-field"><label>Isi catatan</label><textarea class="tm-textarea" name="isi" required placeholder="Tulis catatanmu di sini... (baris pertama akan jadi judul)"></textarea></div>
             <button class="button button-primary button-full" type="submit">Simpan catatan</button>
           </form>
         </div>
@@ -145,31 +143,11 @@ export async function renderLearning(root, { profile } = {}) {
     tabBody = `
       <div class="dashboard-grid">
         <div class="panel">
-          <div class="panel-heading"><div><h2>Asisten AI (Ringkasan, Kuis, Tanya Materi, Flashcard)</h2><p>Sisa kuota hari ini: <strong>${quota} dari 10</strong> permintaan.</p></div></div>
+          <div class="panel-heading"><div><h2>Asisten AI</h2><p>Sisa kuota hari ini: <strong>${quota} dari 10</strong> permintaan.</p></div></div>
           <form class="tm-form" id="ai-form" style="margin-top:12px;">
-            <div class="tm-row-2">
-              <div class="tm-field">
-                <label>Mode AI</label>
-                <select class="tm-input" name="jenis">
-                  <option value="ringkasan">AI Summarizer (Ringkas Materi)</option>
-                  <option value="kuis">Kuis Latihan AI + Pembahasan</option>
-                  <option value="tanya_materi">Tanya Materi Bertahap</option>
-                  <option value="flashcard">Buat Flashcard Otomatis</option>
-                </select>
-              </div>
-              <div class="tm-field">
-                <label>Gaya bahasa</label>
-                <select class="tm-input" name="tingkat">
-                  <option value="sederhana" ${tingkatDefault === "sederhana" ? "selected" : ""}>Sederhana</option>
-                  <option value="standar" ${tingkatDefault === "standar" ? "selected" : ""}>Standar</option>
-                  <option value="mendalam" ${tingkatDefault === "mendalam" ? "selected" : ""}>Mendalam</option>
-                </select>
-              </div>
-            </div>
-            <div class="tm-field"><label>Topik / Pertanyaan</label><input class="tm-input" name="judul" placeholder="Contoh: Perbedaan Stack dan Queue" /></div>
-            <div class="tm-field"><label>Tempel materi atau unggah file (PDF / Word / TXT / Audio / Video)</label><textarea class="tm-textarea" name="teks" placeholder="Tempel teks materi kuliah/pelajaran di sini..."></textarea></div>
+            <div class="tm-field"><label>Topik / Pertanyaan</label><textarea class="tm-textarea" name="isi" required placeholder="Contoh: Tolong ringkas materi Struktur Data Bab 3..."></textarea></div>
+            <div class="tm-field"><label>Tempel materi atau unggah file (opsional)</label><textarea class="tm-textarea" name="teks" placeholder="Tempel teks materi atau unggah file PDF/DOC/TXT..."></textarea></div>
             <div class="tm-field"><input class="tm-input" type="file" name="file" accept=".pdf,.doc,.docx,.txt,.md,.mp3,.mp4,.wav,.m4a,.webm" /></div>
-            <div class="tm-field"><label>Tautan YouTube (opsional)</label><input class="tm-input" name="youtube" placeholder="https://youtu.be/..." /></div>
             <button class="button button-primary button-full" type="submit" id="ai-submit-btn">Proses dengan AI</button>
           </form>
         </div>
@@ -385,11 +363,13 @@ export async function renderLearning(root, { profile } = {}) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     const cur = getLocalState();
+    const isi = fd.get("isi").trim();
+    const judul = isi.split("\n")[0].slice(0, 40) || "Catatan baru";
     cur.notes.unshift({
       id: crypto.randomUUID(),
-      mapel: fd.get("mapel").trim() || "Umum",
-      judul: fd.get("judul").trim(),
-      isi: fd.get("isi").trim(),
+      mapel: "Umum",
+      judul,
+      isi,
       dibuat_ai: false,
       diubah_pada: new Date().toISOString(),
     });
@@ -413,12 +393,10 @@ export async function renderLearning(root, { profile } = {}) {
     submitBtn.disabled = true;
     submitBtn.textContent = "Memproses...";
     try {
-      const youtube = fd.get("youtube")?.trim() || "";
-      const judulWithYt = youtube ? `${fd.get("judul")} ${youtube}` : fd.get("judul");
       const res = await runAiTask({
-        jenis: fd.get("jenis"),
-        tingkat: fd.get("tingkat"),
-        judul: judulWithYt,
+        jenis: "ringkasan",
+        tingkat: profile?.pengaturan?.tingkat_ai || "standar",
+        judul: fd.get("isi").trim().slice(0, 60) || "Materi",
         teks: fd.get("teks"),
         file: fd.get("file")?.size ? fd.get("file") : null,
       });
@@ -433,7 +411,7 @@ export async function renderLearning(root, { profile } = {}) {
         cur.notes.unshift({
           id: crypto.randomUUID(),
           mapel: "Ringkasan AI",
-          judul: fd.get("judul") || "Hasil Ringkasan AI",
+          judul: fd.get("isi").trim().slice(0, 60) || "Hasil Ringkasan AI",
           isi: res.hasil,
           dibuat_ai: true,
           diubah_pada: new Date().toISOString(),
