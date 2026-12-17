@@ -2,7 +2,7 @@ import { createSidebar } from "./components/sidebar.js";
 import { createTopbar } from "./components/topbar.js";
 import { createBottomNav } from "./components/bottom-nav.js";
 import { renderDashboard } from "./pages/dashboard.js";
-import { renderTasks, openTaskFormModal } from "./pages/tasks.js";
+import { renderTasks, openTaskFormModal, openQuickTaskModal } from "./pages/tasks.js";
 import { renderLearning } from "./pages/learning.js";
 import { renderClasses } from "./pages/classes.js";
 import { renderProfile } from "./pages/profile.js";
@@ -145,7 +145,7 @@ async function renderShell() {
   });
 
   document.querySelector("[data-action='quick-add']")?.addEventListener("click", () => {
-    openTaskFormModal(null, () => renderShell());
+    openQuickTaskModal(() => renderShell());
   });
 
   document.querySelectorAll("[data-nav]").forEach((el) => {

@@ -23,6 +23,28 @@ let priorityFilter = "all";
 let sortBy = "deadline";
 let searchQuery = "";
 
+export async function openQuickTaskModal(onSaved) {
+  openModal({
+    title: "Tambah Tugas Cepat",
+    bodyHtml: `
+      <form id="quick-task-form" style="display:grid;gap:12px;">
+        <input class="tm-input" name="judul" required autofocus placeholder="Apa yang ingin dikerjakan?" />
+        <button class="button button-primary" type="submit">Tambah</button>
+      </form>
+    `,
+    onMount: (body, close) => {
+      body.querySelector("#quick-task-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const judul = e.currentTarget.judul.value;
+        await saveTask({ judul, prioritas: "sedang", status: "belum_selesai" });
+        close();
+        showToast("Tugas ditambahkan.");
+        if (onSaved) onSaved();
+      });
+    },
+  });
+}
+
 export async function openTaskFormModal(existingTask = null, onSaved = null, defaultClassId = null) {
   const subjects = await getSubjects();
   const defaultDl = existingTask?.deadline
