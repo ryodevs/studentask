@@ -156,6 +156,7 @@ async function renderShell() {
       });
     }
   }
+
   document.querySelectorAll("[data-nav]").forEach((el) => {
     el.addEventListener("click", (e) => {
       e.preventDefault();

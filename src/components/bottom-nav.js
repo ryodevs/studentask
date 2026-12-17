@@ -1,10 +1,11 @@
 import { icons } from "./icons.js";
 
 export function createBottomNav(active) {
+  const isDashboard = active === 'dashboard';
   const items = [
     ["dashboard", "⌂", "Home"],
     ["tasks", "▤", "Tugas"],
-    ["quick-add", "+", ""],
+    ...(!isDashboard ? [["quick-add", "+", ""]] : []),
     ["learning", "◫", "Belajar"],
     ["profile", "◉", "Profil"],
   ];
