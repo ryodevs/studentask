@@ -60,5 +60,6 @@ export function createSidebar(active, { profile, activeTaskCount = 0 } = {}) {
         </div>
       </div>
     </aside>
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
   `;
 }

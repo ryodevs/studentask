@@ -134,7 +134,6 @@ async function renderShell() {
         <div class="page-content" id="page-content"></div>
         ${createBottomNav(currentPage)}
       </main>
-      <div class="sidebar-overlay" id="sidebar-overlay"></div>
     </div>
     <div id="toast-root" aria-live="polite"></div>
   `;
