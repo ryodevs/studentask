@@ -4,11 +4,17 @@ export function createBottomNav(active) {
   const items = [
     ["dashboard", "⌂", "Home"],
     ["tasks", "▤", "Tugas"],
+    ["quick-add", "+", ""],
     ["learning", "◫", "Belajar"],
-    ["classes", icons.classes(18), "Kelas"],
     ["profile", "◉", "Profil"],
   ];
-  return `<nav class="bottom-nav" aria-label="Navigasi mobile">${items.map(([id, icon, label]) =>
-    `<button class="bottom-nav-item ${active === id ? "active" : ""}" data-nav="${id}"><span>${icon}</span><small>${label}</small></button>`
-  ).join("")}</nav>`;
+  return `
+    <nav class="bottom-nav" aria-label="Navigasi mobile">
+      ${items.map(([id, icon, label]) => {
+        if (id === 'quick-add') {
+            return `<button class="bottom-nav-add" data-action="quick-add"><span>${icon}</span></button>`;
+        }
+        return `<button class="bottom-nav-item ${active === id ? "active" : ""}" data-nav="${id}"><span>${icon}</span><small>${label}</small></button>`;
+      }).join("")}
+    </nav>`;
 }
