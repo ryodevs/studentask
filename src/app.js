@@ -144,18 +144,9 @@ async function renderShell() {
     onRefresh: () => renderShell(),
   });
 
-  // Hanya tampilkan tombol tambah tugas jika bukan di dashboard
-  const quickAddBtn = document.querySelector("[data-action='quick-add']");
-  if (quickAddBtn) {
-    if (currentPage === 'dashboard') {
-      quickAddBtn.style.visibility = 'hidden';
-    } else {
-      quickAddBtn.style.visibility = 'visible';
-      quickAddBtn.addEventListener("click", () => {
-        openTaskFormModal(null, () => renderShell());
-      });
-    }
-  }
+  document.querySelector("[data-action='quick-add']")?.addEventListener("click", () => {
+    openTaskFormModal(null, () => renderShell());
+  });
 
   document.querySelectorAll("[data-nav]").forEach((el) => {
     el.addEventListener("click", (e) => {
