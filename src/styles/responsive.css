@@ -10,10 +10,10 @@
   .sidebar { display: none; }
   .sidebar.open { display: flex; transform: translateX(0) !important; z-index: 1002 !important; }
   .main-area { margin-left: 0; padding-bottom: 70px; width: 100%; min-width: 0; }
-  .topbar { height: 58px; padding: 0 17px; }
-  .search-trigger { width: 34px; height: 32px; padding: 0; justify-content: center; border: 0; }
-  .search-trigger span:nth-child(2),.search-trigger kbd { display: none; }
-  .topbar-actions { gap: 13px; }
+  .topbar { height: 58px; padding: 0 16px; }
+  .search-trigger { width: 40px; padding: 0; justify-content: center; }
+  .search-trigger span:nth-child(2), .search-trigger kbd { display: none; }
+  .topbar-actions { gap: 10px; }
   .page-content { width: 100%; min-width: 0; margin: 0; padding: 20px 16px 30px; max-width: none; }
   .welcome-row,.page-heading { align-items: flex-start; }
   .welcome-row { flex-direction: column; align-items: stretch; }
