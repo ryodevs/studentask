@@ -291,14 +291,12 @@ export async function renderLearning(root, { profile } = {}) {
   } else if (activeTab === "converter") {
     tabBody = `
       <div class="panel" style="max-width:560px;">
-        <div class="muted-small">UTILITAS PENGUMPULAN TUGAS (R3)</div>
-        <h2 style="margin:6px 0;">Konverter Gambar / Teks ke PDF Siap Kumpul</h2>
-        <p class="muted" style="font-size:11px;margin-bottom:14px;">Gabungkan foto catatan atau teks laporan menjadi dokumen siap cetak/simpan sebagai PDF langsung di browser.</p>
+        <div class="muted-small">UTILITAS PENGUMPULAN TUGAS</div>
+        <h2 style="margin:6px 0;">Konverter ke PDF Siap Kumpul</h2>
+        <p class="muted" style="font-size:11px;margin-bottom:14px;">Pilih gambar atau teks, lalu export PDF langsung di browser.</p>
         <div class="tm-form">
-          <div class="tm-field"><label>Judul dokumen</label><input class="tm-input" id="conv-title" placeholder="Contoh: Tugas_Pemrograman_Fatah" /></div>
-          <div class="tm-field"><label>Pilih gambar (JPG/PNG) atau file teks</label><input class="tm-input" type="file" id="conv-files" multiple accept="image/*,.txt,.md" /></div>
-          <div class="tm-field"><label>Tambahan teks pengantar (opsional)</label><textarea class="tm-textarea" id="conv-text" placeholder="Nama, NIM/NIS, Kelas..."></textarea></div>
-          <button class="button button-primary" id="btn-convert-pdf">Ekspor ke PDF (Print / Save PDF)</button>
+          <div class="tm-field"><label>Pilih file (JPG/PNG/TXT/MD)</label><input class="tm-input" type="file" id="conv-files" multiple accept="image/*,.txt,.md" /></div>
+          <button class="button button-primary button-full" id="btn-convert-pdf">Ekspor ke PDF (Print / Save PDF)</button>
         </div>
       </div>
     `;
@@ -561,11 +559,10 @@ export async function renderLearning(root, { profile } = {}) {
   });
 
   root.querySelector("#btn-convert-pdf")?.addEventListener("click", async () => {
-    const title = root.querySelector("#conv-title").value.trim() || "Dokumen_TaskMate";
-    const text = root.querySelector("#conv-text").value;
     const files = [...(root.querySelector("#conv-files").files || [])];
     const win = window.open("", "_blank");
     if (!win) return showToast("Izinkan pop-up browser untuk ekspor PDF.");
+    if (!files.length) return showToast("Pilih file terlebih dahulu.");
     let imagesHtml = "";
     for (const f of files) {
       if (f.type.startsWith("image/")) {
@@ -576,7 +573,7 @@ export async function renderLearning(root, { profile } = {}) {
         imagesHtml += `<pre style="white-space:pre-wrap;font-family:sans-serif;">${txt}</pre>`;
       }
     }
-    win.document.write(`<html><head><title>${title}</title></head><body style="font-family:sans-serif;padding:24px;"><h2>${title}</h2><p style="white-space:pre-line;">${text}</p>${imagesHtml}<script>setTimeout(()=>window.print(),400)</script></body></html>`);
+    win.document.write(`<html><head><title>Dokumen_TaskMate</title></head><body style="font-family:sans-serif;padding:24px;"><h2>Konversi File</h2>${imagesHtml}<script>setTimeout(()=>window.print(),400)</script></body></html>`);
     win.document.close();
   });
 }
