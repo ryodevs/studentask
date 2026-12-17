@@ -143,15 +143,17 @@ async function renderShell() {
     onRefresh: () => renderShell(),
   });
 
-  document.querySelectorAll("[data-nav]").forEach((el) => {
-    el.addEventListener("click", (e) => {
-      e.preventDefault();
-      navigate(el.dataset.nav);
-    });
-  });
-  document.querySelector("[data-action='quick-add']")?.addEventListener("click", () => {
-    openTaskFormModal(null, () => renderShell());
-  });
+  // Hanya tampilkan tombol tambah tugas jika bukan di dashboard
+  const quickAddBtn = document.querySelector("[data-action='quick-add']");
+  if (quickAddBtn) {
+    if (currentPage === 'dashboard') {
+      quickAddBtn.style.display = 'none';
+    } else {
+      quickAddBtn.addEventListener("click", () => {
+        openTaskFormModal(null, () => renderShell());
+      });
+    }
+  }
   document.querySelector("[data-action='notifications']")?.addEventListener("click", () => {
     openNotificationsModal(() => renderShell());
   });
