@@ -13,7 +13,7 @@
   .topbar { height: 58px; padding: 0 16px; }
   .search-trigger { width: 40px; height: 40px; padding: 0; justify-content: center; }
   .search-trigger span:nth-child(2), .search-trigger kbd { display: none; }
-  .topbar-actions { gap: 10px; }
+  .topbar-actions { gap: 15px; }
   .menu-toggle { display: block !important; }
   .page-content { width: 100%; min-width: 0; margin: 0; padding: 20px 16px 30px; max-width: none; }
   .welcome-row,.page-heading { align-items: flex-start; }
