@@ -9,7 +9,7 @@
   --muted: #666666;
   --muted-2: #999999;
   --border: #000000;
-  --accent: #ff0060;
+  --accent: #ff3d82;
   --accent-soft: #ffd1e8;
   --green: #00e676;
   --green-soft: #e6ffda;
@@ -18,7 +18,7 @@
   --red: #e84d3e;
   --red-soft: #ffe6e2;
   --shadow: 4px 4px 0 #000000;
-  --radius: 0;
+  --radius: 6px;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -39,5 +39,5 @@
   --red: #ff6b55;
   --red-soft: #3d1d17;
   --shadow: 4px 4px 0 #000000;
-  --radius: 0;
+  --radius: 6px;
 }

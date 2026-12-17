@@ -134,6 +134,7 @@ async function renderShell() {
         <div class="page-content" id="page-content"></div>
         ${createBottomNav(currentPage)}
       </main>
+      <div class="sidebar-overlay" id="sidebar-overlay"></div>
     </div>
     <div id="toast-root" aria-live="polite"></div>
   `;
@@ -156,6 +157,10 @@ async function renderShell() {
     openNotificationsModal(() => renderShell());
   });
   document.querySelector("[data-action='global-search']")?.addEventListener("click", openGlobalSearchModal);
+  document.querySelector(".menu-toggle")?.addEventListener("click", () => {
+    document.querySelector("#sidebar")?.classList.toggle("open");
+    document.querySelector(".sidebar-overlay")?.classList.toggle("open");
+  });
 }
 
 export function renderApp() {

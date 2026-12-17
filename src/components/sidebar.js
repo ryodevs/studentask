@@ -18,7 +18,7 @@ export function createSidebar(active, { profile, activeTaskCount = 0 } = {}) {
   const roleLabel = profile?.peran === "pengurus" ? "Pengurus" : "Anggota";
 
   return `
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
       <a class="brand" href="#dashboard" data-nav="dashboard" aria-label="Student TaskMate">
         <span class="brand-mark">t.</span>
         <span class="brand-name">taskmate<span class="brand-period">.</span></span>
