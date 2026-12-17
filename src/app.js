@@ -148,8 +148,9 @@ async function renderShell() {
   const quickAddBtn = document.querySelector("[data-action='quick-add']");
   if (quickAddBtn) {
     if (currentPage === 'dashboard') {
-      quickAddBtn.style.display = 'none';
+      quickAddBtn.style.visibility = 'hidden';
     } else {
+      quickAddBtn.style.visibility = 'visible';
       quickAddBtn.addEventListener("click", () => {
         openTaskFormModal(null, () => renderShell());
       });
