@@ -8,6 +8,7 @@
 
 @media (max-width: 760px) {
   .sidebar { display: none; }
+  .sidebar.open { display: flex; transform: translateX(0) !important; z-index: 1002 !important; }
   .main-area { margin-left: 0; padding-bottom: 70px; width: 100%; min-width: 0; }
   .topbar { height: 58px; padding: 0 17px; }
   .search-trigger { width: 34px; height: 32px; padding: 0; justify-content: center; border: 0; }
