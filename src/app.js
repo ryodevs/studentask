@@ -12,6 +12,7 @@ import { openModal } from "./components/modal.js";
 import { showToast } from "./components/toast.js";
 import { getSession, getProfile, getAllTasks, getLocalState, saveLocalState } from "./services/store.js";
 
+// pages constant - timer/schedule removed
 const pages = {
   dashboard: { title: "Beranda", render: renderDashboard },
   tasks: { title: "Tugas", render: renderTasks },

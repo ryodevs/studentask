@@ -54,16 +54,9 @@ export async function renderDashboard(root, { profile, onRefresh } = {}) {
     .filter((e) => new Date(e.tanggal).getTime() >= Date.now())
     .sort((a, b) => new Date(a.tanggal) - new Date(b.tanggal));
 
-  const focusSeconds = (st.study_sessions || []).reduce((acc, s) => acc + (s.durasi || 0), 0);
-  const focusHours = +(focusSeconds / 3600).toFixed(1);
-  const targetHours = profile?.pengaturan?.target_fokus_jam || 10;
-  const streak = calculateStudyStreak(st.study_sessions);
-  const showBadges = profile?.pengaturan?.lencana !== false;
-
   root.innerHTML = `
     <section class="welcome-row">
       <div><h1>Selamat datang, ${firstName} <span class="wave">${icons.star(16)}</span></h1><p class="muted">${todayLabel} · Satu langkah kecil hari ini tetap membawa progres.</p></div>
-      <button class="button button-primary" data-action="quick-add"><span>＋</span> Tambah tugas</button>
     </section>
 
     <section class="stats-grid">
@@ -97,43 +90,9 @@ export async function renderDashboard(root, { profile, onRefresh } = {}) {
           </div>
           <div class="panel-footer"><span class="muted-small">Ringkasan harian: ${nearDeadline.length} mendekati deadline, ${overdue.length} terlambat</span><button class="text-button" data-nav="tasks">Buka daftar tugas →</button></div>
         </div>
-
-        <div class="panel">
-          <div class="panel-heading"><div><h2>Jadwal hari ini & ujian terdekat</h2><p>Agenda akademik dan hitung mundur evaluasi.</p></div><button class="text-button" data-nav="learning">Kelola jadwal →</button></div>
-          <div class="task-list">
-            ${
-              todaySchedules.length
-                ? todaySchedules
-                    .map(
-                      (s) => `<div class="task-row"><div><strong>${s.mapel}</strong><div class="muted-small">${s.jam_mulai} – ${s.jam_selesai} · ${s.ruang || "Ruang belum diisi"}</div></div></div>`
-                    )
-                    .join("")
-                : `<p class="muted-small" style="padding-top:10px;">Tidak ada jadwal pelajaran/kuliah tercatat untuk hari ini.</p>`
-            }
-            ${upcomingExams
-              .slice(0, 2)
-              .map((ex) => {
-                const daysLeft = Math.max(0, Math.ceil((new Date(ex.tanggal) - Date.now()) / 86400000));
-                return `<div class="task-row"><div class="task-main"><strong>Ujian ${ex.jenis.toUpperCase()}: ${ex.mapel}</strong><span>${ex.materi || ""}</span></div><span class="priority amber">H-${daysLeft}</span></div>`;
-              })
-              .join("")}
-          </div>
-        </div>
       </div>
 
       <div class="right-column">
-        <div class="panel focus-panel">
-          <div class="panel-heading"><div><h2>Fokus & target mingguan</h2><p>${focusHours} / ${targetHours} jam · Streak ${streak} hari</p></div><span class="stat-icon violet">◷</span></div>
-<div class="focus-clock">${profile?.pengaturan?.fokus_menit || 25}<span>:</span>00</div>
-          <div class="focus-caption">SIAP UNTUK MEMULAI SESI?</div>
-          <button class="button button-primary button-full" data-nav="learning">Mulai fokus <span>→</span></button>
-          ${
-            showBadges
-              ? `<div class="focus-note"><span>${icons.star(12)}</span> Lencana aktif: ${completed.length >= 5 ? "Penuntas Handal" : "Langkah Awal"} · ${streak >= 3 ? "Konsisten 3+ Hari" : "Bangun Streak"}</div>`
-              : `<div class="focus-note"><span>${icons.star(12)}</span> Fokus singkat lebih baik daripada menunda.</div>`
-          }
-        </div>
-
         <div class="panel deadline-panel">
           <div class="panel-heading"><div><h2>Deadline terdekat</h2><p>Jangan sampai terlewat.</p></div><span class="mini-link">7 hari</span></div>
           ${[...overdue, ...pending]
