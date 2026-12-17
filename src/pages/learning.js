@@ -10,6 +10,7 @@ import {
 import { icons } from "../components/icons.js";
 import { runAiTask, getRemainingAiQuota } from "../services/ai.js";
 import { showToast } from "../components/toast.js";
+import { jsPDF } from "jspdf";
 
 let activeTab = "overview";
 let timerSeconds = 25 * 60;
@@ -560,20 +561,43 @@ export async function renderLearning(root, { profile } = {}) {
 
   root.querySelector("#btn-convert-pdf")?.addEventListener("click", async () => {
     const files = [...(root.querySelector("#conv-files").files || [])];
-    const win = window.open("", "_blank");
-    if (!win) return showToast("Izinkan pop-up browser untuk ekspor PDF.");
     if (!files.length) return showToast("Pilih file terlebih dahulu.");
-    let imagesHtml = "";
+
+    const pdf = new jsPDF();
+    let y = 20;
+
     for (const f of files) {
       if (f.type.startsWith("image/")) {
-        const url = URL.createObjectURL(f);
-        imagesHtml += `<div style="margin:14px 0;"><img src="${url}" style="max-width:100%;border:1px solid #ddd;" /></div>`;
+        const dataUrl = await readAsDataURL(f);
+        const img = new Image();
+        img.src = dataUrl;
+        await new Promise((resolve) => (img.onload = resolve));
+        const width = 170;
+        const height = (img.height * width) / img.width;
+        if (y + height > 280) {
+          pdf.addPage();
+          y = 20;
+        }
+        pdf.addImage(dataUrl, "JPEG", 20, y, width, height);
+        y += height + 10;
       } else {
         const txt = await f.text();
-        imagesHtml += `<pre style="white-space:pre-wrap;font-family:sans-serif;">${txt}</pre>`;
+        const lines = pdf.splitTextToSize(txt, 170);
+        pdf.setFontSize(12);
+        pdf.text(lines, 20, y);
+        y += lines.length * 7 + 10;
       }
     }
-    win.document.write(`<html><head><title>Dokumen_TaskMate</title></head><body style="font-family:sans-serif;padding:24px;"><h2>Konversi File</h2>${imagesHtml}<script>setTimeout(()=>window.print(),400)</script></body></html>`);
-    win.document.close();
+
+    pdf.save("Dokumen_TaskMate.pdf");
   });
+
+  function readAsDataURL(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+    });
+  }
 }
