@@ -3,7 +3,6 @@ import {
   saveLocalState,
   getAllTasks,
   ensureSubject,
-  recordFocusSession,
   reviewFlashcard,
   nilaiKeMutu,
 } from "../services/store.js";
@@ -13,28 +12,15 @@ import { showToast } from "../components/toast.js";
 import { jsPDF } from "jspdf";
 
 let activeTab = "overview";
-let timerSeconds = 25 * 60;
-let timerInterval = null;
-let timerRunning = false;
-let selectedTaskId = "";
 
 export async function renderLearning(root, { profile } = {}) {
   const st = getLocalState();
-  const tasks = await getAllTasks();
-  const focusDefault = (profile?.pengaturan?.fokus_menit || 25) * 60;
-  if (!timerRunning && timerSeconds === 25 * 60) timerSeconds = focusDefault;
-
   const quota = await getRemainingAiQuota();
-  const formatClock = (sec) => {
-    const m = Math.floor(sec / 60);
-    const s = sec % 60;
-    return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
-  };
 
   const renderTabs = () => `
     <div class="tm-tabs">
       ${[
-        ["overview", "Timer & Statistik"],
+        ["overview", "Overview"],
         ["notes", "Catatan Belajar"],
         ["ai", `Asisten AI (${quota}/10)`],
         ["flashcards", "Flashcard SM-2"],
@@ -278,48 +264,6 @@ export async function renderLearning(root, { profile } = {}) {
       renderLearning(root, { profile });
     })
   );
-
-  root.querySelector("#timer-task")?.addEventListener("change", (e) => {
-    selectedTaskId = e.target.value;
-  });
-  root.querySelector("#btn-timer-toggle")?.addEventListener("click", () => {
-    if (timerRunning) {
-      clearInterval(timerInterval);
-      timerRunning = false;
-      renderLearning(root, { profile });
-    } else {
-      timerRunning = true;
-      renderLearning(root, { profile });
-      timerInterval = setInterval(async () => {
-        timerSeconds--;
-        const clockEl = document.querySelector("#pomodoro-clock");
-        if (clockEl) clockEl.textContent = formatClock(Math.max(0, timerSeconds));
-        if (timerSeconds <= 0) {
-          clearInterval(timerInterval);
-          timerRunning = false;
-          timerSeconds = focusDefault;
-          await recordFocusSession({ task_id: selectedTaskId || null, durasiDetik: focusDefault });
-          showToast("Sesi fokus selesai dan tercatat di statistik!");
-          renderLearning(root, { profile });
-        }
-      }, 1000);
-    }
-  });
-  root.querySelector("#btn-timer-reset")?.addEventListener("click", () => {
-    clearInterval(timerInterval);
-    timerRunning = false;
-    timerSeconds = focusDefault;
-    renderLearning(root, { profile });
-  });
-  root.querySelector("#btn-timer-complete")?.addEventListener("click", async () => {
-    const elapsed = Math.max(60, focusDefault - timerSeconds);
-    clearInterval(timerInterval);
-    timerRunning = false;
-    timerSeconds = focusDefault;
-    await recordFocusSession({ task_id: selectedTaskId || null, durasiDetik: elapsed });
-    showToast("Sesi fokus dicatat ke statistik mingguan.");
-    renderLearning(root, { profile });
-  });
 
   root.querySelector("#note-form")?.addEventListener("submit", (e) => {
     e.preventDefault();
