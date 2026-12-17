@@ -389,16 +389,20 @@ export async function renderLearning(root, { profile } = {}) {
   root.querySelector("#ai-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
+    const teks = fd.get("teks")?.trim();
+    const file = fd.get("file")?.size ? fd.get("file") : null;
     const submitBtn = root.querySelector("#ai-submit-btn");
     submitBtn.disabled = true;
     submitBtn.textContent = "Memproses...";
     try {
+      if (!teks && !file) throw new Error("Tempel materi atau unggah file terlebih dahulu.");
+      
       const res = await runAiTask({
         jenis: "ringkasan",
         tingkat: profile?.pengaturan?.tingkat_ai || "standar",
-        judul: fd.get("isi").trim().slice(0, 60) || "Materi",
-        teks: fd.get("teks"),
-        file: fd.get("file")?.size ? fd.get("file") : null,
+        judul: teks?.slice(0, 60) || "Materi",
+        teks: teks,
+        file: file,
       });
       root.querySelector("#ai-output").textContent = res.hasil;
       const actBox = root.querySelector("#ai-save-actions");
@@ -411,7 +415,7 @@ export async function renderLearning(root, { profile } = {}) {
         cur.notes.unshift({
           id: crypto.randomUUID(),
           mapel: "Ringkasan AI",
-          judul: fd.get("isi").trim().slice(0, 60) || "Hasil Ringkasan AI",
+          judul: teks?.slice(0, 60) || "Hasil Ringkasan AI",
           isi: res.hasil,
           dibuat_ai: true,
           diubah_pada: new Date().toISOString(),
