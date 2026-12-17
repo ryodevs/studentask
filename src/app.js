@@ -157,9 +157,14 @@ async function renderShell() {
     openNotificationsModal(() => renderShell());
   });
   document.querySelector("[data-action='global-search']")?.addEventListener("click", openGlobalSearchModal);
-  document.querySelector(".menu-toggle")?.addEventListener("click", () => {
+  document.querySelector(".menu-toggle")?.addEventListener("click", (e) => {
+    e.stopPropagation();
     document.querySelector("#sidebar")?.classList.toggle("open");
-    document.querySelector(".sidebar-overlay")?.classList.toggle("open");
+    document.querySelector("#sidebar-overlay")?.classList.toggle("open");
+  });
+  document.querySelector("#sidebar-overlay")?.addEventListener("click", () => {
+    document.querySelector("#sidebar")?.classList.remove("open");
+    document.querySelector("#sidebar-overlay")?.classList.remove("open");
   });
 }
 
