@@ -154,6 +154,12 @@ async function renderShell() {
       });
     }
   }
+  document.querySelectorAll("[data-nav]").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      e.preventDefault();
+      navigate(el.dataset.nav);
+    });
+  });
   document.querySelector("[data-action='notifications']")?.addEventListener("click", () => {
     openNotificationsModal(() => renderShell());
   });
