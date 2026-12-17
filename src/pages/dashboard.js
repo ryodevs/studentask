@@ -55,10 +55,6 @@ export async function renderDashboard(root, { profile, onRefresh } = {}) {
     .sort((a, b) => new Date(a.tanggal) - new Date(b.tanggal));
 
   root.innerHTML = `
-    <section class="welcome-row">
-      <div><h1>Selamat datang, ${firstName} <span class="wave">${icons.star(16)}</span></h1><p class="muted">${todayLabel} · Satu langkah kecil hari ini tetap membawa progres.</p></div>
-    </section>
-
     <section class="stats-grid">
       <article class="stat-card"><div class="stat-top"><span>Total tugas aktif</span><span class="stat-icon violet">▤</span></div><strong class="stat-number">${pending.length + overdue.length}</strong><div class="stat-foot"><span class="trend positive">${tasks.length} total</span><span>termasuk tugas kelas</span></div></article>
       <article class="stat-card"><div class="stat-top"><span>Selesai</span><span class="stat-icon green">${icons.check(14)}</span></div><strong class="stat-number">${completed.length}</strong><div class="stat-foot"><span class="trend positive">${pctDone}%</span><span>dari total tugas</span></div></article>
