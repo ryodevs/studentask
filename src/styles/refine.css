@@ -1,282 +1,71 @@
-/* refine.css — Neo Brutalism: tebal, kontras, shadow kasar, warna murni. Diimport terakhir. */
+/* Soft UI: desain bersih, tanpa shadow kasar/border tebal neobrutalism */
 
-/* --- Shadow kasar pada elemen (sengaja melanggar aturan flat) --- */
 .stat-card, .panel {
-  box-shadow: var(--shadow);
-  border: 2px solid var(--border);
-  border-radius: var(--radius);
+  box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
 }
 
-/* --- Tombol: border hitam tebal, shadow kasar --- */
 .button {
   font-size: 14px;
-  font-weight: 700;
-  padding: 12px 18px;
-  border: 3px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  font-weight: 550;
+  padding: 10px 16px;
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  transition: all 0.2s ease;
 }
+
 .button-primary {
   background: var(--accent);
   color: #fff;
+  border-color: var(--accent);
 }
-.button-primary:hover {
-  filter: brightness(1.15);
-  transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0 #000000;
-}
-.button-primary:active {
-  transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0 #000000;
-}
+
 .button-secondary {
   background: var(--surface);
-  border-color: var(--border);
+  border-color: var(--border-light);
   color: var(--text);
 }
-.button-secondary:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0 #000000;
-}
-.button-full { width: 100%; }
 
-/* --- Stat card & panel: border tebal, shadow --- */
-.stat-card {
-  padding: 16px;
-  border-radius: 4px;
-}
-.stat-card .stat-top {
-  font-size: 13px;
-  font-weight: 700;
-}
-.stat-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 4px;
-  border: 3px solid var(--border);
-  box-shadow: var(--shadow);
-  background: var(--surface);
-  font-size: 18px;
-  display: grid;
-  place-items: center;
-}
-.stat-number {
-  font-size: 30px;
-  font-weight: 800;
-  letter-spacing: -1px;
-}
-.stat-foot { font-size: 12px; }
-
-/* --- Input & textarea: border hitam tebal --- */
 .tm-input, .tm-textarea {
   font-size: 14px;
-  font-weight: 700;
-  padding: 12px 14px;
-  border: 3px solid var(--border);
-  border-radius: var(--radius);
+  padding: 10px 12px;
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
   background: var(--surface);
-  box-shadow: var(--shadow);
-  text-transform: uppercase;
-}
-.tm-input:focus, .tm-textarea:focus {
-  box-shadow: 6px 6px 0 #000000;
-  outline: none;
 }
 
-.tm-field label { font-size: 13px; font-weight: 700; text-transform: uppercase; }
-.tm-alert { font-size: 12px; font-weight: 700; border: 3px solid var(--border); box-shadow: var(--shadow); }
-.tm-badge { font-size: 11px; font-weight: 700; padding: 4px 8px; border: 2px solid var(--border); box-shadow: var(--shadow); }
-.tm-subtask-item { font-size: 13px; font-weight: 600; }
-.tm-bar-row { font-size: 12px; font-weight: 600; }
-.tm-table { font-size: 13px; font-weight: 600; }
-.tm-table th { font-size: 13px; font-weight: 700; text-transform: uppercase; color: var(--muted); }
-.tm-table td, .tm-table th { border: 2px solid var(--border); }
-.toast { font-size: 13px; font-weight: 700; padding: 14px 18px; border: 3px solid var(--border); box-shadow: var(--shadow); }
+.task-check {
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border-light);
+  border-radius: 6px;
+  background: var(--surface);
+}
 
-/* --- Aksesibilitas: cincin fokus tebal --- */
-:focus-visible { outline: 4px solid var(--accent); outline-offset: 4px; border-radius: 0; }
-.task-check { width: 20px; height: 20px; border: 3px solid var(--border); box-shadow: var(--shadow); }
-.tm-close { width: 36px; height: 36px; border: 3px solid var(--border); box-shadow: var(--shadow); }
-
-/* --- Navigasi sidebar: border tebal, shadow --- */
 .nav-item {
-  font-size: 14px;
-  font-weight: 700;
-  padding: 14px 16px;
-  border-radius: var(--radius);
-  border-bottom: 2px solid var(--border);
-  text-transform: uppercase;
+  padding: 10px 12px;
+  border-radius: 8px;
 }
-.nav-item:hover {
-  background: var(--surface-2);
-  box-shadow: var(--shadow);
+
+.bottom-nav {
+  border-top: 1px solid var(--border-light);
+  box-shadow: 0 -4px 6px -1px rgba(0,0,0,0.05);
 }
-.nav-item.active {
+
+.bottom-nav-add {
   background: var(--accent);
-  color: #fff;
-  box-shadow: var(--shadow);
-}
-.nav-count { font-size: 12px; font-weight: 700; }
-.nav-label { font-size: 13px; font-weight: 700; letter-spacing: 0.5px; color: var(--muted); text-transform: uppercase; }
-.nav-count { font-size: 11px; }
-
-/* --- Typography hierarki: bold, uppercase, ukuran besar --- */
-h2 { font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text); }
-.eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted); }
-.muted { font-size: 13px; font-weight: 600; }
-.muted-small { font-size: 12px; font-weight: 600; }
-.breadcrumb { font-size: 13px; font-weight: 700; text-transform: uppercase; }
-.search-trigger { font-size: 13px; font-weight: 600; text-transform: uppercase; }
-.workspace-copy strong, .user-copy strong { font-size: 13px; font-weight: 700; text-transform: uppercase; }
-.workspace-copy small, .user-copy small { font-size: 12px; font-weight: 600; text-transform: uppercase; }
-
-.filter-chip { font-size: 12px; font-weight: 700; padding: 10px 14px; border: 3px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); text-transform: uppercase; }
-.filter-chip.selected { background: var(--accent); color: #fff; border-color: var(--border); }
-.text-button { font-size: 12px; font-weight: 700; text-transform: uppercase; }
-.stat-top { font-size: 13px; font-weight: 700; text-transform: uppercase; }
-.stat-foot { font-size: 12px; font-weight: 600; }
-.task-main strong { font-size: 14px; font-weight: 700; }
-.task-main > span { font-size: 13px; font-weight: 600; }
-.task-meta small { font-size: 12px; font-weight: 600; }
-.priority { font-size: 11px; font-weight: 700; padding: 6px 10px; border: 2px solid var(--border); box-shadow: var(--shadow); text-transform: uppercase; }
-.panel-heading p { font-size: 12px; font-weight: 600; }
-.upgrade-card strong { font-size: 13px; font-weight: 700; text-transform: uppercase; }
-.upgrade-card p { font-size: 12px; font-weight: 600; }
-.upgrade-link { font-size: 12px; font-weight: 700; text-transform: uppercase; }
-.empty-state p { font-size: 13px; font-weight: 600; }
-.learning-feature p, .learning-card p { font-size: 13px; font-weight: 600; }
-.class-action p { font-size: 13px; font-weight: 600; }
-.coming-soon { font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: uppercase; }
-.mini-link { font-size: 12px; font-weight: 600; text-transform: uppercase; }
-.focus-caption { font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: uppercase; }
-.focus-note { font-size: 13px; font-weight: 600; }
-.deadline-date strong { font-size: 16px; font-weight: 800; }
-.deadline-date small { font-size: 11px; font-weight: 600; }
-.deadline-item > div strong { font-size: 14px; font-weight: 700; }
-.deadline-item > div small { font-size: 13px; font-weight: 600; }
-.deadline-time { font-size: 12px; font-weight: 700; text-transform: uppercase; }
-.profile-card p { font-size: 13px; font-weight: 600; }
-.profile-badge { font-size: 11px; font-weight: 700; border: 2px solid var(--border); box-shadow: var(--shadow); text-transform: uppercase; }
-.detail-grid small { font-size: 12px; font-weight: 600; }
-.detail-grid strong { font-size: 14px; font-weight: 700; }
-.settings-panel p { font-size: 13px; font-weight: 600; }
-.setting-row strong { font-size: 14px; font-weight: 700; }
-.setting-row small { font-size: 12px; font-weight: 600; }
-.theme-select { font-size: 13px; font-weight: 700; padding: 11px 13px; border: 3px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
-
-/* --- Hormati preferensi gerak berkurang --- */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  color: white;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  border: none;
+  box-shadow: 0 4px 10px rgba(139, 92, 246, 0.3);
 }
 
-/* --- Animasi: signature move (hero area) --- */
-@keyframes slideInFromTop {
-  from { opacity: 0; transform: translateY(-32px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.animate-slideIn { animation: slideInFromTop 400ms ease-out forwards; }
-
-/* --- Fallback reduced-motion --- */
-@media (prefers-reduced-motion: reduce) {
-  .animate-slideIn { animation: none !important; opacity: 1 !important; }
-}
-
-/* --- Sidebar & topbar: border tebal, shadow --- */
-.sidebar { border-right: 4px solid var(--border); box-shadow: var(--shadow); }
-.topbar { border-bottom: 4px solid var(--border); box-shadow: var(--shadow); }
-.brand { padding: 0 14px 20px; }
-.brand-mark { width: 36px; height: 36px; border-radius: 4px; border: 3px solid var(--border); background: var(--accent); color: #fff; font-weight: 800; font-size: 24px; box-shadow: var(--shadow); }
-.brand-name { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
-
-/* --- Workspace switcher & user mini --- */
-.workspace-switcher { border: 3px solid var(--border); border-radius: 4px; padding: 12px; box-shadow: var(--shadow); background: var(--surface-2); }
-.workspace-avatar, .user-avatar { width: 36px; height: 36px; border-radius: 4px; border: 3px solid var(--border); background: var(--surface); font-weight: 800; font-size: 14px; box-shadow: var(--shadow); }
-.user-mini { border-top: 4px solid var(--border); padding-top: 16px; }
-.more-button { border: 3px solid var(--border); border-radius: 4px; box-shadow: var(--shadow); background: var(--surface); font-weight: 800; font-size: 18px; }
-.more-button:hover { background: var(--accent); color: #fff; }
-
-/* --- Filter bar, search --- */
-.filter-bar { gap: 10px; margin: 0 0 16px; flex-wrap: wrap; }
-.search-trigger { border: 3px solid var(--border); border-radius: var(--radius); padding: 10px 14px; width: 200px; }
-.search-trigger:hover { box-shadow: 6px 6px 0 #000000; }
-
-/* --- Page heading: lebih besar, lebih tebal --- */
-.welcome-row h1 { font-size: 32px; font-weight: 800; text-transform: uppercase; letter-spacing: -0.5px; }
-.page-heading h1 { font-size: 32px; font-weight: 800; text-transform: uppercase; letter-spacing: -0.5px; }
-
-/* --- Task row: border, shadow --- */
-.task-row { border-top: 2px solid var(--border); gap: 14px; padding: 16px 0; }
-.task-main strong { font-size: 15px; font-weight: 800; }
-.task-main > span { font-size: 14px; font-weight: 600; }
-.task-meta { gap: 8px; }
-.task-check { width: 20px; height: 20px; border-radius: 4px; }
-.task-check.checked { background: var(--green); border-color: var(--green); }
-
-/* --- Deadline item --- */
-.deadline-item { padding-top: 14px; margin-top: 14px; border-top: 2px solid var(--border); gap: 12px; }
-.deadline-date { width: 40px; height: 44px; border: 3px solid var(--border); border-radius: 4px; box-shadow: var(--shadow); }
-.deadline-date strong { font-size: 16px; font-weight: 800; }
-.deadline-item > div strong { font-size: 14px; font-weight: 700; }
-.deadline-time { font-size: 12px; font-weight: 700; text-transform: uppercase; }
-
-/* --- Focus panel & clock --- */
-.focus-panel { box-shadow: var(--shadow); border: 3px solid var(--border); border-radius: 4px; }
-.focus-clock { font-size: 48px; font-weight: 800; letter-spacing: -2px; padding: 24px 0 6px; }
-.focus-caption { font-size: 14px; font-weight: 600; margin-bottom: 16px; }
-
-/* --- Empty state --- */
-.empty-state { padding: 60px 20px; text-align: center; }
-.empty-icon { width: 56px; height: 56px; border-radius: 8px; background: var(--surface-2); color: var(--accent); font-size: 28px; margin: 0 auto 16px; border: 3px solid var(--border); box-shadow: var(--shadow); }
-.empty-state h2 { font-size: 18px; font-weight: 800; text-transform: uppercase; }
-
-/* --- Class action cards --- */
-.class-action { padding: 24px 20px; border: 3px solid var(--border); border-radius: 4px; box-shadow: var(--shadow); background: var(--surface-2); text-align: center; }
-.class-action h2 { font-size: 18px; font-weight: 800; margin-bottom: 8px; text-transform: uppercase; }
-.class-action p { font-size: 13px; font-weight: 600; max-width: 260px; margin: 0 auto 16px; }
-.class-action .empty-icon { margin-bottom: 16px; width: 40px; height: 40px; border-radius: 4px; background: var(--surface); font-size: 20px; margin: 0 auto 12px; border: 3px solid var(--border); box-shadow: var(--shadow); }
-
-/* --- Kanban --- */
-.tm-kanban { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.tm-kanban-col { background: var(--surface); border: 3px solid var(--border); border-radius: 4px; padding: 16px; box-shadow: var(--shadow); display: grid; align-content: start; gap: 12px; }
-.tm-kanban-card { border: 3px solid var(--border); border-radius: 4px; padding: 12px; background: var(--bg); box-shadow: var(--shadow); display: grid; gap: 6px; }
-
-/* --- Modal --- */
-.tm-modal { width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; background: var(--surface); border: 4px solid var(--border); border-radius: 4px; padding: 24px; box-shadow: var(--shadow); }
-.tm-close { width: 36px; height: 36px; border: 3px solid var(--border); border-radius: 4px; background: var(--surface); color: var(--text); font-weight: 800; font-size: 18px; box-shadow: var(--shadow); }
-.tm-close:hover { background: var(--accent); color: #fff; }
-
-/* --- Bottom nav --- */
-.bottom-nav { border-top: 4px solid var(--border); box-shadow: var(--shadow); }
-.bottom-nav-item { color: var(--muted); font-weight: 700; font-size: 10px; text-transform: uppercase; }
-.bottom-nav-item.active { color: var(--accent); }
-
-/* --- Forms --- */
-.tm-row-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.tm-row-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-
-/* --- Brand mark --- */
-@media (max-width: 760px) {
-  .tm-kanban, .tm-row-2 { grid-template-columns: 1fr; }
-}
-
-/* --- Micro-interaksi: press effect (brutalist "ditekan") --- */
-.button-secondary:active,
-.task-check:active,
-.nav-item:active,
-.filter-chip:active,
-.bottom-nav-item:active {
-  transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0 #000000;
-}
-
-/* --- Animasi pop saat task dicentang selesai --- */
-.task-check.checked {
-  animation: taskPop 200ms ease-out forwards;
-}
-@keyframes taskPop {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.25); }
-  100% { transform: scale(1); }
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
