@@ -27,7 +27,7 @@
 .topbar-actions { display: flex; align-items: center; justify-content: flex-end; gap: 15px; height: 100%; }
 .menu-toggle, .icon-button, .topbar-avatar { display: inline-flex; align-items: center; justify-content: center; border: 0; background: transparent; color: var(--muted); padding: 0; }
 .menu-toggle { font-size: 20px; }
-.icon-button { font-size: 17px; }
+.icon-button { font-size: 17px; margin-top: 3px; }
 .topbar-avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--surface-3); color: var(--text); font-size: 9px; font-weight: 700; }
 /* Dashboard */
 .welcome-row,.page-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 26px; }.welcome-row h1 { font-size: 27px; }.wave { color: var(--amber); font-size: 20px; }.status-pulse { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--green); margin-right: 5px; }
