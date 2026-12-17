@@ -1,7 +1,6 @@
 import {
   getLocalState,
   saveLocalState,
-  getAllTasks,
   ensureSubject,
   reviewFlashcard,
   nilaiKeMutu,
@@ -38,16 +37,6 @@ export async function renderLearning(root, { profile } = {}) {
   let tabBody = "";
 
   if (activeTab === "overview") {
-    const bySubject = tasks.reduce((acc, t) => {
-      const k = t.mapel || "Umum";
-      acc[k] = acc[k] || { total: 0, done: 0 };
-      acc[k].total++;
-      if (t.status === "selesai") acc[k].done++;
-      return acc;
-    }, {});
-
-    const totalMinutes = Math.round((st.study_sessions || []).reduce((a, b) => a + (b.durasi || 0), 0) / 60);
-
     tabBody = `
       <div class="learning-grid">
         <article class="panel learning-card" style="grid-column: span 2;">
