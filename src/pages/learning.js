@@ -8,7 +8,7 @@ import {
 import { icons } from "../components/icons.js";
 import { runAiTask, getRemainingAiQuota } from "../services/ai.js";
 import { showToast } from "../components/toast.js";
-import { jsPDF } from "jspdf";
+/* import { jsPDF } from "jspdf"; */
 
 let activeTab = "overview";
 
@@ -148,7 +148,7 @@ export async function renderLearning(root, { profile } = {}) {
               )
               .join("")}
           </div>
-          <form class="tm-form" id="sch-form" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+          <form class="tm-form" id="sch-form" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border-light);">
             <div class="tm-row-2">
               <div class="tm-field"><label>Hari</label><select class="tm-input" name="hari">${[1, 2, 3, 4, 5, 6].map((d) => `<option value="${d}">${dayNames[d]}</option>`).join("")}</select></div>
               <div class="tm-field"><label>Mapel / Matkul</label><input class="tm-input" name="mapel" required placeholder="Nama mapel" /></div>
@@ -458,6 +458,9 @@ export async function renderLearning(root, { profile } = {}) {
   root.querySelector("#btn-convert-pdf")?.addEventListener("click", async () => {
     const files = [...(root.querySelector("#conv-files").files || [])];
     if (!files.length) return showToast("Pilih file terlebih dahulu.");
+
+    // Lazy load jspdf
+    const { jsPDF } = await import("jspdf");
 
     const pdf = new jsPDF();
     let y = 20;
