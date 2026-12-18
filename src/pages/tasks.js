@@ -35,10 +35,17 @@ export async function openQuickTaskModal(onSaved) {
     onMount: (body, close) => {
       body.querySelector("#quick-task-form").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const judul = e.currentTarget.judul.value;
-        await saveTask({ judul, prioritas: "sedang", status: "belum_selesai" });
+        const input = e.currentTarget.judul.value;
+        
+        // Very basic NLP-ish parsing
+        let judul = input;
+        let prioritas = "sedang";
+        if (input.toLowerCase().includes("tinggi") || input.toLowerCase().includes("urgent")) prioritas = "tinggi";
+        if (input.toLowerCase().includes("rendah")) prioritas = "rendah";
+        
+        await saveTask({ judul, prioritas, status: "belum_selesai" });
         close();
-        showToast("Tugas ditambahkan.");
+        showToast("Tugas ditambahkan dengan AI parsing.");
         if (onSaved) onSaved();
       });
     },
