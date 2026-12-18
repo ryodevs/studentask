@@ -26,14 +26,22 @@ export async function renderClasses(root, { profile, onRefresh } = {}) {
     <div class="page-heading">
       <div><h1>Kelas kamu</h1><p class="muted">Kelola tugas bersama dalam satu ruang.</p></div>
       <div style="display:flex;gap:8px;">
-        <button class="button button-secondary" id="btn-join-top">↗ Gabung kelas</button>
-        <button class="button button-primary" id="btn-create-top">＋ Buat kelas</button>
+        <button class="button button-secondary" id="btn-join-top">↗ Gabung</button>
+        <button class="button button-primary" id="btn-create-top">＋ Buat</button>
       </div>
     </div>
 
-    <div class="class-actions" style="margin-bottom:18px;">
-      <div class="panel class-action"><div class="empty-icon">＋</div><h2>Buat kelas baru</h2><p>Pengurus dapat membuat ruang kelas dan membagikan kode undangan.</p><button class="button button-secondary" id="btn-create-card">Buat kelas</button></div>
-      <div class="panel class-action"><div class="empty-icon">↗</div><h2>Gabung ke kelas</h2><p>Masukkan kode kelas yang dibagikan oleh pengurus.</p><button class="button button-secondary" id="btn-join-card">Masukkan kode</button></div>
+    <div class="class-actions" style="margin-bottom:18px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+      <div class="panel class-action" style="padding: 16px;">
+        <h2 style="margin-bottom: 4px;">Buat kelas</h2>
+        <p style="font-size: 10px; margin-bottom: 12px;">Mulai ruang kelas baru.</p>
+        <button class="button button-full" id="btn-create-card">Buat</button>
+      </div>
+      <div class="panel class-action" style="padding: 16px;">
+        <h2 style="margin-bottom: 4px;">Gabung kelas</h2>
+        <p style="font-size: 10px; margin-bottom: 12px;">Pakai kode undangan.</p>
+        <button class="button button-full" id="btn-join-card">Gabung</button>
+      </div>
     </div>
 
     ${classes
@@ -43,19 +51,19 @@ export async function renderClasses(root, { profile, onRefresh } = {}) {
         const totalMembers = cls.members?.length || 1;
 
         return `
-        <div class="panel" style="margin-bottom:16px;">
+        <div class="panel" style="margin-bottom:16px; padding: 16px;">
           <div class="panel-heading">
             <div>
               <div class="muted-small">KODE KELAS: ${cls.kode_kelas} · ${totalMembers} ANGGOTA</div>
               <h2 style="font-size:16px;margin-top:4px;">${cls.nama}</h2>
-              <p>${cls.deskripsi || "Ruang kolaborasi tugas kelas."}</p>
+              <p style="font-size:10px;">${cls.deskripsi || "Ruang kolaborasi tugas kelas."}</p>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button class="button button-secondary" data-copy-code="${cls.kode_kelas}">Salin kode</button>
               ${
                 isPengurus
                   ? `<button class="button button-secondary" data-rotate-code="${cls.id}">Ganti kode</button>
-                     <button class="button button-primary" data-add-class-task="${cls.id}">＋ Tugas kelas</button>`
+                     <button class="button button-primary" data-add-class-task="${cls.id}">＋ Tugas</button>`
                   : ""
               }
             </div>
@@ -106,7 +114,7 @@ export async function renderClasses(root, { profile, onRefresh } = {}) {
 
           ${
             isPengurus
-              ? `<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+              ? `<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border-light);">
                   <div class="muted-small" style="margin-bottom:8px;">KELOLA ANGGOTA (PENGURUS)</div>
                   <div style="display:grid;gap:6px;">
                     ${cls.members
