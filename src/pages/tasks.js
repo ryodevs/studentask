@@ -322,37 +322,40 @@ export async function renderTasks(root, { onRefresh } = {}) {
 
   root.innerHTML = `
     <div class="page-heading">
-      <div><h1>Semua tugas</h1><p class="muted">Atur pekerjaanmu, satu per satu.</p></div>
+      <div><h1>Semua tugas</h1></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="filter-chip ${viewMode === "list" ? "selected" : ""}" data-view="list">Daftar</button>
         <button class="filter-chip ${viewMode === "kanban" ? "selected" : ""}" data-view="kanban">Papan</button>
         <button class="filter-chip ${viewMode === "calendar" ? "selected" : ""}" data-view="calendar">Kalender</button>
-        <button class="button button-primary" id="btn-new-task">＋ Tambah tugas</button>
+        <button class="button button-primary" id="btn-new-task">＋ Tambah</button>
       </div>
     </div>
 
     <div class="filter-bar">
-      <button class="filter-chip ${statusFilter === "all" ? "selected" : ""}" data-st="all">Semua <span>${allTasks.length}</span></button>
-      <button class="filter-chip ${statusFilter === "belum_selesai" ? "selected" : ""}" data-st="belum_selesai">Belum selesai</button>
-      <button class="filter-chip ${statusFilter === "sedang_dikerjakan" ? "selected" : ""}" data-st="sedang_dikerjakan">Sedang dikerjakan</button>
-      <button class="filter-chip ${statusFilter === "selesai" ? "selected" : ""}" data-st="selesai">Selesai</button>
-      <div class="filter-spacer"></div>
-      <input class="tm-input" style="width:150px;" id="task-search" value="${searchQuery}" placeholder="Cari tugas..." />
-      <select class="theme-select" id="filter-subject">
-        <option value="all">Semua mapel</option>
-        ${subjects.map((s) => `<option value="${s.nama}" ${subjectFilter === s.nama ? "selected" : ""}>${s.nama}</option>`).join("")}
-      </select>
-      <select class="theme-select" id="filter-prio">
-        <option value="all">Semua prioritas</option>
-        <option value="tinggi" ${priorityFilter === "tinggi" ? "selected" : ""}>Tinggi</option>
-        <option value="sedang" ${priorityFilter === "sedang" ? "selected" : ""}>Sedang</option>
-        <option value="rendah" ${priorityFilter === "rendah" ? "selected" : ""}>Rendah</option>
-      </select>
-      <select class="theme-select" id="sort-tasks">
-        <option value="deadline" ${sortBy === "deadline" ? "selected" : ""}>Urut: Deadline</option>
-        <option value="prioritas" ${sortBy === "prioritas" ? "selected" : ""}>Urut: Prioritas</option>
-        <option value="judul" ${sortBy === "judul" ? "selected" : ""}>Urut: Judul</option>
-      </select>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+        <button class="filter-chip ${statusFilter === "all" ? "selected" : ""}" data-st="all">Semua <span>${allTasks.length}</span></button>
+        <button class="filter-chip ${statusFilter === "belum_selesai" ? "selected" : ""}" data-st="belum_selesai">Belum selesai</button>
+        <button class="filter-chip ${statusFilter === "sedang_dikerjakan" ? "selected" : ""}" data-st="sedang_dikerjakan">Sedang dikerjakan</button>
+        <button class="filter-chip ${statusFilter === "selesai" ? "selected" : ""}" data-st="selesai">Selesai</button>
+      </div>
+      <input class="tm-input" id="task-search" value="${searchQuery}" placeholder="Cari tugas..." />
+      <div class="filter-bar-selects">
+        <select class="theme-select" id="filter-subject">
+          <option value="all">Semua mapel</option>
+          ${subjects.map((s) => `<option value="${s.nama}" ${subjectFilter === s.nama ? "selected" : ""}>${s.nama}</option>`).join("")}
+        </select>
+        <select class="theme-select" id="filter-prio">
+          <option value="all">Semua prioritas</option>
+          <option value="tinggi" ${priorityFilter === "tinggi" ? "selected" : ""}>Tinggi</option>
+          <option value="sedang" ${priorityFilter === "sedang" ? "selected" : ""}>Sedang</option>
+          <option value="rendah" ${priorityFilter === "rendah" ? "selected" : ""}>Rendah</option>
+        </select>
+        <select class="theme-select" id="sort-tasks">
+          <option value="deadline" ${sortBy === "deadline" ? "selected" : ""}>Urut: Deadline</option>
+          <option value="prioritas" ${sortBy === "prioritas" ? "selected" : ""}>Urut: Prioritas</option>
+          <option value="judul" ${sortBy === "judul" ? "selected" : ""}>Urut: Judul</option>
+        </select>
+      </div>
     </div>
 
     ${
@@ -415,7 +418,7 @@ export async function renderTasks(root, { onRefresh } = {}) {
                 )
                   .map(
                     ([dateStr, items]) => `
-                  <div style="padding-top:14px;margin-top:14px;border-top:1px solid var(--border);">
+                  <div style="padding-top:14px;margin-top:14px;border-top:1px solid var(--border-light);">
                     <div class="muted-small" style="margin-bottom:8px;">${dateStr.toUpperCase()}</div>
                     ${items.map(renderTaskRow).join("")}
                   </div>`
