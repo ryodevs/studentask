@@ -37,13 +37,24 @@ export async function openQuickTaskModal(onSaved) {
         e.preventDefault();
         const input = e.currentTarget.judul.value;
         
-        // Very basic NLP-ish parsing
+        // Simple NLP parsing
         let judul = input;
         let prioritas = "sedang";
+        let deadline = new Date(Date.now() + 24 * 3600 * 1000); // default 24h
+
         if (input.toLowerCase().includes("tinggi") || input.toLowerCase().includes("urgent")) prioritas = "tinggi";
         if (input.toLowerCase().includes("rendah")) prioritas = "rendah";
         
-        await saveTask({ judul, prioritas, status: "belum_selesai" });
+        // Basic date parsing for "besok", "lusa"
+        if (input.toLowerCase().includes("besok")) deadline = new Date(Date.now() + 24 * 3600 * 1000);
+        if (input.toLowerCase().includes("lusa")) deadline = new Date(Date.now() + 48 * 3600 * 1000);
+        
+        await saveTask({ 
+          judul, 
+          prioritas, 
+          status: "belum_selesai",
+          deadline: deadline.toISOString()
+        });
         close();
         showToast("Tugas ditambahkan dengan AI parsing.");
         if (onSaved) onSaved();
