@@ -21,7 +21,7 @@ export function renderProfile(root, { profile, onRefresh } = {}) {
     .join("") || "FR";
 
   root.innerHTML = `
-    <div class="page-heading"><div><h1>Profil saya</h1><p class="muted">Informasi akun dan pendidikan.</p></div></div>
+    <div class="page-heading"><div><div class="eyebrow">PERSONAL / PROFIL</div><h1>Profil saya</h1><p class="muted">Informasi akun dan pendidikan.</p></div></div>
     <div class="panel profile-card">
       <div class="profile-avatar">${initials}</div>
       <div>
@@ -38,20 +38,6 @@ export function renderProfile(root, { profile, onRefresh } = {}) {
         <div><small>Program studi / Jurusan</small><strong>${profile?.jurusan_prodi || "Belum diatur"}</strong></div>
         <div><small>Kelas / Semester</small><strong>${profile?.kelas_semester || "Belum diatur"}</strong></div>
         <div><small>Institusi</small><strong>${profile?.institusi || "Belum diatur"}</strong></div>
-      </div>
-    </div>
-    <div class="panel">
-      <h2>Privasi & Akun (UU PDP)</h2>
-      <div class="setting-row">
-        <div><strong>Ekspor data pribadi</strong><small>Unduh seluruh tugas, catatan, nilai, dan profil dalam format JSON.</small></div>
-        <button class="button button-secondary" id="btn-export-data">Ekspor JSON</button>
-      </div>
-      <div class="setting-row">
-        <div><strong>Keluar atau hapus akun</strong><small>Menghapus akun akan menghapus seluruh data secara permanen.</small></div>
-        <div style="display:flex;gap:8px;">
-          <button class="button button-secondary" id="btn-logout">Keluar</button>
-          <button class="button button-secondary" id="btn-delete-acc" style="color:var(--red);">Hapus akun</button>
-        </div>
       </div>
     </div>
   `;
@@ -87,28 +73,5 @@ export function renderProfile(root, { profile, onRefresh } = {}) {
         });
       },
     });
-  });
-
-  root.querySelector("#btn-export-data")?.addEventListener("click", async () => {
-    const data = await exportUserData();
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `student-taskmate-export-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    showToast("Data berhasil diekspor.");
-  });
-
-  root.querySelector("#btn-logout")?.addEventListener("click", async () => {
-    await signOutUser();
-    if (onRefresh) onRefresh();
-  });
-
-  root.querySelector("#btn-delete-acc")?.addEventListener("click", async () => {
-    if (!confirm("Yakin menghapus akun beserta seluruh data? Tindakan ini tidak bisa dibatalkan.")) return;
-    await deleteUserAccount();
-    showToast("Akun dan data lokal telah dihapus.");
-    if (onRefresh) onRefresh();
   });
 }

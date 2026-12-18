@@ -61,3 +61,20 @@
 .toast { position: fixed; right: 24px; bottom: 24px; z-index: 20; background: var(--text); color: var(--surface); border-radius: var(--radius); padding: 12px 16px; font-size: 11px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }.toast-dot { display: inline-block; width: 6px; height: 6px; background: var(--green); border-radius: 50%; margin-right: 8px; }
 .tm-modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.2); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); z-index: 900; }
 .bottom-nav { display: none; }
+/* Profile page */
+.eyebrow { font-size: 10px; font-weight: 650; color: var(--muted); letter-spacing: .4px; margin-bottom: 4px; text-transform: uppercase; }
+.profile-card { display: flex; align-items: center; gap: 15px; margin-bottom: 16px; }
+.profile-avatar { width: 55px; height: 55px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-size: 15px; font-weight: 750; }
+.profile-card>div:nth-child(2) { flex: 1; }
+.profile-card h2 { font-size: 16px; }
+.profile-card p { font-size: 10px; margin: 5px 0; }
+.profile-badge { display: inline-block; color: var(--green); background: var(--green-soft); border-radius: 4px; padding: 3px 6px; font-size: 9px; }
+.profile-details h2 { margin-bottom: 18px; }
+.detail-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
+.detail-grid div { display: grid; gap: 6px; }
+.detail-grid small { color: var(--muted); font-size: 10px; }
+.detail-grid strong { font-size: 11px; font-weight: 600; }
+.setting-row { display: flex; align-items: center; justify-content: space-between; gap: 15px; border-top: 1px solid var(--border-light); padding-top: 15px; margin-top: 15px; }
+.setting-row>div { display: grid; gap: 5px; }
+.setting-row strong { font-size: 11px; }
+.setting-row small { color: var(--muted); font-size: 9px; }
