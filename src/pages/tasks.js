@@ -332,7 +332,7 @@ export async function renderTasks(root, { onRefresh } = {}) {
     </div>
 
     <div class="filter-bar">
-      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+      <div class="status-row">
         <button class="filter-chip ${statusFilter === "all" ? "selected" : ""}" data-st="all">Semua <span>${allTasks.length}</span></button>
         <button class="filter-chip ${statusFilter === "belum_selesai" ? "selected" : ""}" data-st="belum_selesai">Belum selesai</button>
         <button class="filter-chip ${statusFilter === "sedang_dikerjakan" ? "selected" : ""}" data-st="sedang_dikerjakan">Sedang dikerjakan</button>
