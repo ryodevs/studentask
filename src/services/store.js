@@ -112,6 +112,8 @@ function defaultState(user) {
     notifications: [],
     grades: [],
     subjects: [],
+    streak: 0,
+    last_active_date: null,
   };
 }
 
@@ -553,6 +555,7 @@ export async function updateTaskStatus(id, status) {
   if (personal) {
     personal.status = status;
     personal.diubah_pada = now();
+    if (status === "selesai") updateStreak();
     persist();
     return;
   }
@@ -572,6 +575,7 @@ export async function updateTaskStatus(id, status) {
       owner.member_progress[ct.id] = list;
     }
     ct.status = status;
+    if (status === "selesai") updateStreak();
     persist();
   }
 }
@@ -871,6 +875,31 @@ export function calculateStudyStreak(sessions = []) {
     cursor.setDate(cursor.getDate() - 1);
   }
   return streak;
+}
+
+export function updateStreak() {
+  const st = getLocalState();
+  const today = new Date().toDateString();
+  const lastActive = st.last_active_date;
+
+  if (lastActive === today) return st.streak;
+
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+
+  if (lastActive === yesterday.toDateString()) {
+    st.streak = (st.streak || 0) + 1;
+  } else {
+    st.streak = 1;
+  }
+
+  st.last_active_date = today;
+  saveLocalState(st);
+  return st.streak;
+}
+
+export function getStreak() {
+  return (getLocalState().streak || 0);
 }
 
 export function nilaiKeMutu(nilai) {

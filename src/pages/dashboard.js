@@ -6,6 +6,7 @@ import {
   isTaskOverdue,
   computeSmartPriorityScore,
   calculateStudyStreak,
+  updateStreak,
 } from "../services/store.js";
 import { icons } from "../components/icons.js";
 import { showToast } from "../components/toast.js";
@@ -23,6 +24,7 @@ function formatDeadline(iso) {
 }
 
 export async function renderDashboard(root, { profile, onRefresh } = {}) {
+  updateStreak();
   const tasks = await getAllTasks();
   const st = getLocalState();
 
@@ -60,6 +62,7 @@ export async function renderDashboard(root, { profile, onRefresh } = {}) {
       <article class="stat-card"><div class="stat-top"><span>Selesai</span><span class="stat-icon green">${icons.check(14)}</span></div><strong class="stat-number">${completed.length}</strong><div class="stat-foot"><span class="trend positive">${pctDone}%</span><span>dari total tugas</span></div></article>
       <article class="stat-card"><div class="stat-top"><span>Perlu perhatian</span><span class="stat-icon amber">◷</span></div><strong class="stat-number">${nearDeadline.length}</strong><div class="stat-foot"><span class="trend warning">Mendekati 48 jam</span></div></article>
       <article class="stat-card"><div class="stat-top"><span>Terlambat</span><span class="stat-icon red">!</span></div><strong class="stat-number">${overdue.length}</strong><div class="stat-foot"><span class="trend neutral">${overdue.length ? "Segera selesaikan" : "Aman terkendali"}</span></div></article>
+      <article class="stat-card" style="background:var(--accent);color:#fff;"><div class="stat-top"><span>Study Streak</span><span class="stat-icon" style="color:#fff;">🔥</span></div><strong class="stat-number">${getLocalState().streak || 0}</strong><div class="stat-foot"><span class="trend positive">Hari berturut-turut</span><span>semangat terus!</span></div></article>
     </section>
 
     <section class="dashboard-grid">
